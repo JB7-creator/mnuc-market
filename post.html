@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sell on MNUC Market - Post a Free Listing | Mama Ngina University College</title>
+<meta name="description" content="Post a free student marketplace listing near Mama Ngina University College Juja. Sell beddings, gadgets, books, fashion, food, services or accommodation to campus buyers.">
+<meta name="keywords" content="MNUC Market, Mama Ngina University College marketplace, campus buy sell Juja, student marketplace Kenya, MNUC Juja, fresher essentials Juja, student accommodation Juja">
+<meta name="robots" content="index, follow">
+<meta name="author" content="JBEE Creations">
+<link rel="canonical" href="https://mnuc-marketplace.netlify.app/post.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MNUC Market">
+<meta property="og:title" content="Sell on MNUC Market - Post a Free Listing | Mama Ngina University College">
+<meta property="og:description" content="Post a free student marketplace listing near Mama Ngina University College Juja. Sell beddings, gadgets, books, fashion, food, services or accommodation to campus buyers.">
+<meta property="og:url" content="https://mnuc-marketplace.netlify.app/post.html">
+<meta property="og:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta property="og:locale" content="en_KE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sell on MNUC Market - Post a Free Listing | Mama Ngina University College">
+<meta name="twitter:description" content="Post a free student marketplace listing near Mama Ngina University College Juja. Sell beddings, gadgets, books, fashion, food, services or accommodation to campus buyers.">
+<meta name="twitter:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="geo.region" content="KE-110">
+<meta name="geo.placename" content="Juja, Kiambu County, Kenya">
+<meta name="geo.position" content="-1.0982;37.0146">
+<meta name="ICBM" content="-1.0982, 37.0146">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="theme-color" content="#1a1a2e">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260518-mojifix2">
+<!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
+<!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
+<!-- CODEX FIX: Repaired mojibake in rendered text. -->
+<!-- CODEX FIX: Replaced remaining double-encoded icon fragments. -->
+<!-- CODEX FIX: Bumped asset version after rendered mojibake cleanup. -->
+</head>
+<body>
+<nav class="navbar" id="navbar"></nav>
+
+<div class="post-layout">
+  <div style="margin-bottom:8px"><a href="index.html" style="color:var(--text2);font-size:.88rem">&larr; Home</a></div>
+  <h1 style="font-family:var(--ff-head);font-weight:800;font-size:1.8rem;margin-bottom:32px">Post a Listing</h1>
+
+  <!-- Step Indicators -->
+  <div class="post-steps" id="post-steps">
+    <div class="post-step active" id="step-ind-1"><div class="step-num">1</div><div class="step-label">Category</div></div>
+    <div class="post-step" id="step-ind-2"><div class="step-num">2</div><div class="step-label">Details</div></div>
+    <div class="post-step" id="step-ind-3"><div class="step-num">3</div><div class="step-label">Images</div></div>
+    <div class="post-step" id="step-ind-4"><div class="step-num">4</div><div class="step-label">Confirm</div></div>
+  </div>
+
+  <div id="auth-gate" style="display:none">
+    <div class="card" style="text-align:center;padding:48px">
+      <div style="font-size:3rem">🔒</div>
+      <h3 style="font-family:var(--ff-head);margin-top:12px;font-size:1.3rem">Login Required</h3>
+      <p style="color:var(--text2);margin:10px 0 20px">You must be logged in to post a listing.</p>
+      <a href="login.html" class="btn btn-primary btn-lg">Login Now</a>
+    </div>
+  </div>
+
+  <div id="post-form">
+    <!-- STEP 1: Category -->
+    <div class="step-panel active" id="panel-1">
+      <h2 style="font-family:var(--ff-head);font-weight:700;margin-bottom:20px">What are you selling?</h2>
+      <div class="categories-grid" id="cat-select-grid"></div>
+      <input type="hidden" id="sel-cat">
+      <div class="form-error hidden" id="cat-err">Please select a category.</div>
+      <div style="display:flex;justify-content:flex-end;margin-top:24px">
+        <button class="btn btn-primary btn-lg" onclick="goStep(2)">Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Details -->
+    <div class="step-panel" id="panel-2">
+      <h2 style="font-family:var(--ff-head);font-weight:700;margin-bottom:20px">Listing Details</h2>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="form-group">
+          <label class="form-label">Title *</label>
+          <input type="text" class="form-input" id="title" placeholder="e.g. Samsung Galaxy A14 — 6 months old" maxlength="80">
+          <span class="form-hint">Be specific. Good titles get more views.</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea class="form-textarea" id="description" placeholder="Describe your item — condition, specs, reason for selling, anything relevant." rows="5"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Price (KES) *</label>
+            <input type="number" class="form-input" id="price" placeholder="500" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Price Type</label>
+            <select class="form-select" id="price-type">
+              <option value="item">Per item</option>
+              <option value="piece">Per piece</option>
+              <option value="month">Per month</option>
+              <option value="semester">Per semester</option>
+              <option value="service">Per service</option>
+              <option value="negotiable">Negotiable</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes PDF</label>
+            <input type="file" class="form-input" id="notes-file" accept="application/pdf">
+            <span class="form-hint">Upload the PDF buyers will receive after payment.</span>
+          </div>
+          <!-- CODEX FIX: Adds a PDF upload input for study-notes listings. -->
+        </div>
+        <div class="form-group">
+          <label class="form-label">Condition *</label>
+          <select class="form-select" id="condition">
+            <option value="">Select condition</option>
+            <option>Brand New</option>
+            <option>Like New</option>
+            <option>Good</option>
+            <option>Fair</option>
+            <option>For Parts</option>
+          </select>
+        </div>
+        <div class="category-extra-fields hidden" id="study-notes-fields">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Course Unit</label>
+              <input type="text" class="form-input" id="course-unit" placeholder="e.g. Communication Skills">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Year of Study</label>
+              <select class="form-select" id="study-year">
+                <option value="">Select year</option>
+                <option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="category-extra-fields hidden" id="delivery-fields">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Delivery Area</label>
+              <input type="text" class="form-input" id="delivery-area" placeholder="MNUC campus and surroundings">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Delivery Fee Per Trip (KES)</label>
+              <input type="number" class="form-input" id="delivery-fee" min="0" placeholder="100">
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your WhatsApp Number *</label>
+          <input type="tel" class="form-input" id="post-phone" placeholder="0712345678">
+          <span class="form-hint">Buyers will contact you via WhatsApp.</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:24px">
+        <button class="btn btn-secondary btn-lg" onclick="goStep(1)">&larr; Back</button>
+        <button class="btn btn-primary btn-lg" onclick="goStep(3)">Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Images -->
+    <div class="step-panel" id="panel-3">
+      <h2 style="font-family:var(--ff-head);font-weight:700;margin-bottom:8px">Add Photos</h2>
+      <p style="color:var(--text2);font-size:.9rem;margin-bottom:20px">Up to 5 images. Good photos = more buyers. First photo is the cover.</p>
+      <div class="img-upload-zone" id="upload-zone" onclick="document.getElementById('img-input').click()" ondragover="handleDrag(event)" ondrop="handleDrop(event)">
+        <div style="font-size:2.5rem">📷</div>
+        <p>Click to upload or drag & drop images here</p>
+        <span>JPG, PNG, WEBP — max 5 images</span>
+      </div>
+      <input type="file" id="img-input" accept="image/*" multiple style="display:none" onchange="handleImgSelect(event)">
+      <div class="img-preview-grid" id="img-preview-grid"></div>
+      <p style="color:var(--text2);font-size:.82rem;margin-top:12px">Images will be uploaded when you submit. <a href="post.html" style="color:var(--gold)">Skip photos (not recommended)</a></p>
+      <div style="display:flex;justify-content:space-between;margin-top:24px">
+        <button class="btn btn-secondary btn-lg" onclick="goStep(2)">&larr; Back</button>
+        <button class="btn btn-primary btn-lg" onclick="goStep(4)">Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Confirm & Submit -->
+    <div class="step-panel" id="panel-4">
+      <h2 style="font-family:var(--ff-head);font-weight:700;margin-bottom:20px">Review & Submit</h2>
+      <div class="card" id="preview-card" style="margin-bottom:24px"></div>
+
+      <!-- Paid tier note -->
+      <div style="background:rgba(201,164,74,.08);border:1px solid rgba(201,164,74,.24);border-radius:var(--radius-lg);padding:16px;margin-bottom:20px">
+        <strong style="color:var(--gold);font-family:var(--ff-head)">Free Listing</strong>
+        <p style="font-size:.85rem;color:var(--text2);margin-top:4px">Your first listing is free. After that, each listing costs KES 50 via M-Pesa. Premium sellers post unlimited listings for free. You can also <strong style="color:var(--gold)">promote</strong> this listing for KES 200 to appear at the top.</p>
+        <div id="listing-fee-box" class="monetization-card hidden" style="margin-top:12px">
+          <strong style="font-family:var(--ff-head);color:var(--gold)">Payment required</strong>
+          <p style="font-size:.85rem;color:var(--text2);margin:6px 0 12px">You have already posted a free listing. To post more listings, pay KES 50 per listing via M-Pesa.</p>
+          <div class="form-grid">
+            <input type="tel" class="form-input" id="listing-fee-phone" placeholder="0712345678">
+            <button class="btn btn-primary" type="button" id="listing-fee-pay-btn" onclick="payListingFee()">Pay via M-Pesa</button>
+          </div>
+          <p class="form-hint mt-1" id="listing-fee-status">Your listing will publish after this payment is recorded.</p>
+        </div>
+        <label class="filter-check" style="margin-top:10px">
+          <input type="checkbox" id="want-promote"> <strong style="color:var(--blue)">Promote this listing for KES 200 (7 days)</strong>
+        </label>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn btn-primary btn-lg btn-full" id="submit-btn" onclick="submitListing()">
+          🚀 Publish Listing
+        </button>
+        <button class="btn btn-secondary btn-lg btn-full" onclick="goStep(3)">&larr; Back</button>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div class="step-panel" id="panel-success">
+      <div style="text-align:center;padding:48px 20px">
+        <div style="font-size:4rem">🎉</div>
+        <h2 style="font-family:var(--ff-head);font-weight:800;font-size:2rem;margin-top:16px;color:var(--green)">Listing Submitted!</h2>
+        <p style="color:var(--text2);margin:12px 0 28px">Your listing is pending review. Admin will approve it before it appears on MNUC Market.</p>
+        <!-- CODEX FIX: New listings now clearly enter the pending approval workflow. -->
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <a id="view-listing-btn" href="#" class="btn btn-primary btn-lg">View My Listing</a>
+          <a href="post.html" class="btn btn-secondary btn-lg">Post Another</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer" id="footer"></footer>
+<div id="toast-container"></div>
+<script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
+<script src="js/app.js?v=20260518-mojifix2" defer></script>
+  <script src="js/mpesa.js" defer></script>
+<script type="module" defer>
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, serverTimestamp, getCountFromServer, query, where, doc, getDoc, updateDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+const app  = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+const storage = getStorage(app);
+// CODEX FIX: Enables Firebase Storage uploads for study-notes PDFs.
+let currentUser = null;
+let selectedFiles = [];
+let currentStep = 1;
+let currentProfile = {};
+let existingListingCount = 0;
+let listingFeePaid = false;
+let listingFeeTxId = '';
+
+window.doLogout = async () => { await getAuth(app).signOut(); window.location.reload(); };
+
+onAuthStateChanged(auth, async u => {
+  renderNavbar(u); renderFooter();
+  currentUser = u;
+  if (!u) { document.getElementById('post-form').style.display='none'; document.getElementById('auth-gate').style.display='block'; return; }
+  // Load user profile and listing-fee status
+  try {
+    const uDoc = await getDoc(doc(db,'users',u.uid));
+    currentProfile = uDoc.exists() ? uDoc.data() : {};
+    if (currentProfile.phone) {
+      document.getElementById('post-phone').value = currentProfile.phone;
+      document.getElementById('listing-fee-phone').value = currentProfile.phone;
+    }
+    const countSnap = await getCountFromServer(query(collection(db,'listings'), where('sellerId','==',u.uid)));
+    existingListingCount = countSnap.data().count || 0;
+  } catch(e) {}
+});
+
+// Build category grid
+const catGrid = document.getElementById('cat-select-grid');
+catGrid.innerHTML = CATEGORIES.map(c => `
+  <div class="cat-card" id="cat-${c.id}" onclick="selectCat('${c.id}')">
+    <div class="cat-icon">${c.icon}</div>
+    <div class="cat-name">${c.name}</div>
+  </div>`).join('');
+
+window.selectCat = function(id) {
+  document.querySelectorAll('.cat-card').forEach(el=>el.style.border='1px solid var(--border)');
+  document.getElementById(`cat-${id}`).style.border='2px solid var(--blue-bright)';
+  document.getElementById('sel-cat').value=id;
+  document.getElementById('cat-err').classList.add('hidden');
+  document.getElementById('study-notes-fields').classList.toggle('hidden', id !== 'study-notes');
+  document.getElementById('delivery-fields').classList.toggle('hidden', id !== 'delivery');
+};
+
+window.goStep = function(n) {
+  if (n===2 && !document.getElementById('sel-cat').value) {
+    document.getElementById('cat-err').classList.remove('hidden'); return;
+  }
+  if (n===3) {
+    if (!document.getElementById('title').value.trim()) { toast('Please enter a title.','error'); return; }
+    if (!document.getElementById('price').value) { toast('Please enter a price.','error'); return; }
+    if (!document.getElementById('condition').value) { toast('Please select condition.','error'); return; }
+    if (!document.getElementById('post-phone').value.trim()) { toast('Please enter your WhatsApp number.','error'); return; }
+  }
+  if (n===4) { buildPreview(); refreshListingFeeUI(); }
+
+  document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(`panel-${n}`).classList.add('active');
+  document.querySelectorAll('[id^=step-ind-]').forEach((el,i)=>{
+    el.className='post-step'+(i+1<n?' done':i+1===n?' active':'');
+  });
+  currentStep=n;
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+
+function buildPreview() {
+  const cat = getCat(document.getElementById('sel-cat').value);
+  const price = document.getElementById('price').value;
+  document.getElementById('preview-card').innerHTML = `
+    <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+      <div style="font-size:3rem">${cat.icon}</div>
+      <div style="flex:1">
+        <div style="font-size:.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">${cat.name}</div>
+        <div style="font-family:var(--ff-head);font-weight:700;font-size:1.1rem;margin-top:2px">${document.getElementById('title').value}</div>
+        <div style="font-family:var(--ff-head);font-weight:800;font-size:1.5rem;color:var(--blue);margin-top:8px">${formatKES(price)}</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <span class="badge badge-blue">${document.getElementById('condition').value}</span>
+          <span class="badge badge-green">${document.getElementById('price-type').value}</span>
+          <span class="badge badge-purple">📷 ${selectedFiles.length} photo${selectedFiles.length!==1?'s':''}</span>
+        </div>
+        <div style="color:var(--text2);font-size:.85rem;margin-top:12px;white-space:pre-wrap">${document.getElementById('description').value||'No description.'}</div>
+      </div>
+    </div>`;
+}
+
+function needsListingFee() {
+  return existingListingCount >= 1 && !currentProfile.premium;
+}
+
+function refreshListingFeeUI() {
+  const box = document.getElementById('listing-fee-box');
+  if (!box) return;
+  box.classList.toggle('hidden', !needsListingFee());
+  if (!needsListingFee()) return;
+  document.getElementById('submit-btn').textContent = listingFeePaid ? 'Publish Listing' : 'Pay KES 50 to Publish';
+}
+
+window.payListingFee = function() {
+  if (!currentUser) { toast('Please log in first.', 'error'); return; }
+  // Use a temp listing ID tied to the user; replaced with real listing ID after publish
+  const tempId = typeof getParam !== 'undefined' && getParam('edit')
+    ? getParam('edit')
+    : 'listing-fee-' + currentUser.uid;
+  MpesaPay.showPaymentModal({
+    db,
+    amount:      PLATFORM.listingFeeKES,
+    label:       'Listing Fee (1 post)',
+    paymentType: 'listing_fee',
+    listingId:   tempId,
+    userId:      currentUser.uid,
+    onSuccess: (receipt) => {
+      listingFeePaid = true;
+      listingFeeTxId = receipt;
+      const el = document.getElementById('listing-fee-status');
+      if (el) el.textContent = '✅ Payment confirmed. Receipt: ' + receipt + '. You can now publish your listing.';
+      toast('Listing fee paid! You can now publish.', 'success');
+      refreshListingFeeUI();
+    },
+    onFailure: (reason) => {
+      if (reason && reason !== 'Payment cancelled') toast(reason, 'error');
+    },
+  });
+};
+// CODEX FIX: Listing fee payment now uses real M-Pesa STK Push instead of a fake completed record.
+
+// Image handling
+window.handleImgSelect = function(e) { addFiles([...e.target.files]); };
+window.handleDrag = function(e) { e.preventDefault(); document.getElementById('upload-zone').classList.add('drag'); };
+window.handleDrop = function(e) {
+  e.preventDefault(); document.getElementById('upload-zone').classList.remove('drag');
+  addFiles([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')));
+};
+
+function addFiles(files) {
+  const remaining = 5 - selectedFiles.length;
+  files.slice(0, remaining).forEach(f => {
+    selectedFiles.push(f);
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const grid = document.getElementById('img-preview-grid');
+      const idx = selectedFiles.indexOf(f);
+      grid.innerHTML += `
+        <div class="img-preview" id="prev-${idx}">
+          <img src="${ev.target.result}" alt="preview">
+          <button class="img-remove" onclick="removeImg(${idx})">✕</button>
+        </div>`;
+    };
+    reader.readAsDataURL(f);
+  });
+  if (selectedFiles.length >= 5) toast('Max 5 images reached.','info');
+}
+
+window.removeImg = function(idx) {
+  selectedFiles[idx] = null;
+  document.getElementById(`prev-${idx}`)?.remove();
+};
+
+// Submit
+window.submitListing = async function() {
+  if (!currentUser) { toast('Please login first.','error'); return; }
+  if (needsListingFee() && !listingFeePaid) { refreshListingFeeUI(); toast('Pay KES 50 via M-Pesa before publishing this listing.', 'error'); return; }
+  const btn = document.getElementById('submit-btn');
+  btn.disabled=true; btn.innerHTML='<div class="loader"></div> Uploading images…';
+
+  try {
+    // Upload images
+    const imageUrls = [];
+    for (const file of selectedFiles.filter(Boolean)) {
+      try {
+        btn.innerHTML = `<div class="loader"></div> Uploading ${imageUrls.length+1}/${selectedFiles.filter(Boolean).length}…`;
+        const url = await uploadToCloudinary(file);
+        if (url) imageUrls.push(url);
+      } catch(e) { toast(`Image upload failed: ${e.message}`,'error'); }
+    }
+
+    btn.innerHTML = '<div class="loader"></div> Publishing…';
+
+    const promote = document.getElementById('want-promote').checked;
+    let notesFileUrl = '';
+    const notesFile = document.getElementById('notes-file')?.files?.[0];
+    if (document.getElementById('sel-cat').value === 'study-notes' && notesFile) {
+      const safeName = notesFile.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
+      const noteRef = storageRef(storage, `study-notes/${currentUser.uid}/${Date.now()}-${safeName}`);
+      await uploadBytes(noteRef, notesFile, { contentType: notesFile.type || 'application/pdf' });
+      notesFileUrl = await getDownloadURL(noteRef);
+    }
+    // CODEX FIX: Uploads paid study-notes PDFs to Firebase Storage.
+
+    // Get user info
+    let sellerCourse='', sellerYear='', sellerType='Student seller', sellerBio='', sellerLocation='Mama Ngina University area', sellerVerified=false, isPremiumSeller=false;
+    try {
+      const { getDoc: gd, doc: d2 } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+      // already imported — use doc/getDoc from top scope
+    } catch(e) {}
+    try {
+      const profileSnap = await getDoc(doc(db,'users',currentUser.uid));
+      if (profileSnap.exists()) {
+        const profile = profileSnap.data();
+        sellerCourse = profile.course || '';
+        sellerYear = profile.year || '';
+        sellerLocation = profile.hostel || profile.location || sellerLocation;
+        sellerType = profile.role || sellerType;
+        sellerBio = profile.bio || [profile.course, profile.year].filter(Boolean).join(' - ');
+        sellerVerified = Boolean(profile.verified);
+        isPremiumSeller = Boolean(profile.premium && (!profile.premiumUntil || isFutureTimestamp(profile.premiumUntil)));
+      }
+    } catch(e) {}
+
+    const sellerContact = document.getElementById('post-phone').value.trim();
+
+    const listingData = {
+      title:       sanitizeInput(document.getElementById('title').value, 120),
+      description: sanitizeInput(document.getElementById('description').value, 2000),
+      price:       parseFloat(document.getElementById('price').value),
+      priceType:   document.getElementById('price-type').value,
+      condition:   document.getElementById('condition').value,
+      category:    document.getElementById('sel-cat').value,
+      courseUnit:  sanitizeInput(document.getElementById('course-unit')?.value || '', 120),
+      studyYear:   document.getElementById('study-year')?.value || '',
+      notesFileUrl,
+      deliveryArea: sanitizeInput(document.getElementById('delivery-area')?.value || '', 120),
+      deliveryFee: Number(document.getElementById('delivery-fee')?.value || 0),
+      sellerPhone: sellerContact,
+      sellerContact,
+      sellerId:    currentUser.uid,
+      sellerName:  currentUser.displayName || currentUser.email,
+      sellerType,
+      sellerCourse,
+      sellerYear,
+      sellerBio: sanitizeInput(sellerBio || 'MNUC Market community seller.', 500),
+      location:    { lat: null, lng: null, address: sellerLocation },
+      images:      imageUrls,
+      status:      'pending',
+      paid:        !needsListingFee() || listingFeePaid,
+      paymentRequired: needsListingFee(),
+      freeListingUsed: existingListingCount === 0,
+      listingFeeTransactionId: listingFeeTxId || null,
+      views:       0,
+      contactClicks:0,
+      promoted:    false,
+      promotedUntil: null,
+      sellerVerified,
+      isPremiumSeller,
+      priceSource: 'seller-provided',
+      createdAt:   serverTimestamp(),
+    };
+
+    const ref = await addDoc(collection(db,'listings'), listingData);
+
+    // If promote wanted, send M-Pesa payment
+    if (promote && currentUser) {
+      try {
+        const phone = document.getElementById('post-phone').value.trim();
+        const promo = await triggerSTKPush(phone, PLATFORM.promotedWeekKES, ref.id, 'promotion');
+        if (!promo.ok) throw new Error(promo.error || 'Promotion STK push failed');
+        const promotedUntil = Date.now() + 7*24*3600*1000;
+        await updateDoc(doc(db,'listings',ref.id), { promoted:true, promotedUntil, promotionCheckoutRequestId: promo.checkoutRequestId || null });
+        toast(`Promoted ✓ Active until ${new Date(promotedUntil).toLocaleDateString('en-KE')}`,'success',5000);
+      } catch(e) { toast('Promotion payment record failed. Contact admin.','error'); }
+    }
+    // CODEX FIX: Promotion now calls Daraja and stores the active promoted window.
+
+    document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-success').classList.add('active');
+    document.getElementById('view-listing-btn').href=`listing.html?id=${ref.id}`;
+  } catch(e) {
+    toast('Error publishing listing: '+e.message,'error');
+    btn.disabled=false; btn.innerHTML='🚀 Publish Listing';
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Today's Campus Deals Near MNUC Juja | MNUC Market</title>
+<meta name="description" content="Affordable food, drinks, printing, laundry, barber and student service deals near Mama Ngina University College Juja.">
+<link rel="canonical" href="https://mnuc-marketplace.netlify.app/deals.html">
+<meta property="og:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="twitter:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<!-- CODEX FIX: Adds canonical and share image metadata for deals. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="theme-color" content="#1a1a2e">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260518-mojifix2">
+<!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
+<!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
+<!-- CODEX FIX: Repaired mojibake in rendered text. -->
+<!-- CODEX FIX: Replaced remaining double-encoded icon fragments. -->
+<!-- CODEX FIX: Bumped asset version after rendered mojibake cleanup. -->
+</head>
+<body>
+<nav class="navbar" id="navbar"></nav>
+
+<main class="container campus-board-page">
+  <section class="section-sm">
+    <div class="admin-header">
+      <div>
+        <h1 class="admin-title">Today's Campus Deals</h1>
+        <p style="color:var(--text2);margin-top:6px">Affordable food, services and offers near MNUC - updated daily</p>
+        <p style="color:var(--text3);font-size:.84rem;margin-top:4px" id="today-date"></p>
+      </div>
+      <a href="https://wa.me/254716356483" class="btn btn-wa" target="_blank">Register your business</a>
+    </div>
+    <div class="board-tabs" id="deal-tabs">
+      <button class="board-tab active" data-filter="all">All</button>
+      <button class="board-tab" data-filter="Food">Food</button>
+      <button class="board-tab" data-filter="Drinks">Drinks</button>
+      <button class="board-tab" data-filter="Printing">Printing</button>
+      <button class="board-tab" data-filter="services">Services</button>
+    </div>
+    <div class="deals-grid" id="deals-grid">
+      <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+      <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+      <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+    </div>
+  </section>
+  <section class="channel-join-strip">
+    <div><strong>Want your business featured here?</strong><p style="color:var(--text2);font-size:.9rem;margin-top:4px">WhatsApp us: 0716356483</p></div>
+    <a href="https://wa.me/254716356483" target="_blank" class="btn btn-wa">WhatsApp JBEE</a>
+  </section>
+</main>
+
+<footer class="footer" id="footer"></footer>
+<div id="toast-container"></div>
+<script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
+<script src="js/app.js?v=20260518-mojifix2" defer></script>
+<script type="module" defer>
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let activeFilter = 'all';
+let allDeals = [];
+
+window.doLogout = async () => { await auth.signOut(); window.location.reload(); };
+onAuthStateChanged(auth, user => { renderNavbar(user); renderFooter(); });
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-KE', { weekday:'long', day:'numeric', month:'long' });
+
+document.querySelectorAll('#deal-tabs .board-tab').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#deal-tabs .board-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.filter;
+  renderDeals();
+}));
+
+async function loadDeals() {
+  try {
+    const snap = await getDocs(query(collection(db,'deals'), where('status','==','active'), limit(20)));
+    allDeals = snap.docs.map(d=>({id:d.id,...d.data()})).filter(d=>isFutureTimestamp(d.validUntil));
+    renderDeals();
+  } catch(e) {
+    document.getElementById('deals-grid').innerHTML = `<p style="color:var(--text2)">Could not load deals.</p>`;
+  }
+}
+
+function renderDeals() {
+  const grid = document.getElementById('deals-grid');
+  const deals = allDeals.filter(d => {
+    if (activeFilter === 'all') return true;
+    if (activeFilter === 'services') return ['Laundry','Barber','Other'].includes(d.category);
+    return d.category === activeFilter;
+  }).sort((a,b)=>(b.featured?1:0)-(a.featured?1:0) || toMillis(a.validUntil)-toMillis(b.validUntil));
+  if (!deals.length) { grid.innerHTML = emptyState('🍗','No deals today','Are you a vendor near MNUC? Contact us to get listed.','<a class="btn btn-wa mt-2" href="https://wa.me/254716356483">WhatsApp Us</a>'); return; }
+  grid.innerHTML = deals.map(d=>`
+    <div class="deal-card ${d.featured?'featured':''}">
+      ${d.imageUrl ? `<img class="deal-img" src="${escapeHTML(d.imageUrl)}" alt="${escapeHTML(d.dealTitle)}" loading="lazy">` : '<div class="deal-img">Deal</div>'}
+      <div class="deal-body">
+        <div style="display:flex;justify-content:space-between;gap:8px"><span class="badge badge-blue">${escapeHTML(d.category||'Deal')}</span>${d.featured?'<span class="badge badge-amber">Featured</span>':''}</div>
+        <strong>${escapeHTML(d.businessName||'Campus Business')}</strong>
+        <h3 style="font-family:var(--ff-head)">${escapeHTML(d.dealTitle||'Student deal')}</h3>
+        <div style="font-family:var(--ff-head);font-size:1.35rem;color:var(--green);font-weight:900">${formatKES(d.price||0)} ${d.originalPrice?`<small style="color:var(--text3);text-decoration:line-through">${formatKES(d.originalPrice)}</small>`:''}</div>
+        <p style="color:var(--text2)">${escapeHTML(d.description||'')}</p>
+        <p style="color:var(--text3);font-size:.82rem">${escapeHTML(d.location||'Near MNUC')} · valid until ${new Date(toMillis(d.validUntil)).toLocaleDateString('en-KE')}</p>
+        ${d.contactWhatsApp?`<a class="btn btn-wa btn-full" href="https://wa.me/${formatWhatsAppPhone(d.contactWhatsApp)}" target="_blank">WhatsApp</a>`:''}
+      </div>
+    </div>`).join('');
+}
+
+loadDeals();
+</script>
+</body>
+</html>

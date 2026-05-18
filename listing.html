@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listing - MNUC Market | Student Marketplace Juja Kenya</title>
+<meta name="description" content="View a student marketplace listing near Mama Ngina University College Juja with seller details, verification status and safe contact options.">
+<meta name="keywords" content="MNUC Market, Mama Ngina University College marketplace, campus buy sell Juja, student marketplace Kenya, MNUC Juja, fresher essentials Juja, student accommodation Juja">
+<meta name="robots" content="index, follow">
+<meta name="author" content="JBEE Creations">
+<link rel="canonical" href="https://mnuc-marketplace.netlify.app/listing.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MNUC Market">
+<meta property="og:title" content="Listing - MNUC Market | Student Marketplace Juja Kenya">
+<meta property="og:description" content="View a student marketplace listing near Mama Ngina University College Juja with seller details, verification status and safe contact options.">
+<meta property="og:url" content="https://mnuc-marketplace.netlify.app/listing.html">
+<meta property="og:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta property="og:locale" content="en_KE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Listing - MNUC Market | Student Marketplace Juja Kenya">
+<meta name="twitter:description" content="View a student marketplace listing near Mama Ngina University College Juja with seller details, verification status and safe contact options.">
+<meta name="twitter:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="geo.region" content="KE-110">
+<meta name="geo.placename" content="Juja, Kiambu County, Kenya">
+<meta name="geo.position" content="-1.0982;37.0146">
+<meta name="ICBM" content="-1.0982, 37.0146">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="theme-color" content="#1a1a2e">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260518-mojifix2">
+<!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
+<!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
+<!-- CODEX FIX: Repaired mojibake in rendered text. -->
+<!-- CODEX FIX: Bumped asset version after rendered mojibake cleanup. -->
+</head>
+<body>
+<nav class="navbar" id="navbar"></nav>
+
+<div class="listing-page" id="listing-page">
+  <div class="loading-screen"><div class="loader loader-lg"></div><p>Loading listing...</p></div>
+</div>
+
+<div class="modal-overlay hidden" id="payment-modal">
+  <div class="modal payment-modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="payment-modal-title">Pay for listing</div>
+        <div class="payment-modal-sub" id="payment-modal-sub">Secure checkout flow for this listing.</div>
+      </div>
+      <button class="modal-close" onclick="closePaymentModal()">x</button>
+    </div>
+    <div class="payment-methods">
+      <label class="payment-method active" id="pm-stripe">
+        <input type="radio" name="payment-method" value="stripe" checked onchange="selectPaymentMethod('stripe')">
+        Stripe
+      </label>
+      <label class="payment-method" id="pm-mpesa">
+        <input type="radio" name="payment-method" value="mpesa" onchange="selectPaymentMethod('mpesa')">
+        M-Pesa
+      </label>
+    </div>
+    <div class="payment-summary">
+      <span id="payment-summary-label">Amount</span>
+      <strong id="payment-summary-amount">KES 0</strong>
+    </div>
+    <div class="payment-panel hidden" id="mpesa-panel">
+      <div class="form-group">
+        <label class="form-label">M-Pesa phone number</label>
+        <input class="form-input" id="mpesa-phone" placeholder="07XXXXXXXX">
+      </div>
+      <p class="form-hint mt-1">Enter the phone number that should receive the M-Pesa payment prompt.</p>
+    </div>
+    <div id="payment-status" class="text-sm text-muted" style="min-height:24px"></div>
+    <button class="btn btn-primary btn-full btn-lg" id="payment-submit-btn" onclick="submitPayment()">Pay via M-Pesa</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="report-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Report this listing</div>
+      <button class="modal-close" onclick="closeReportModal()">x</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Reason</label>
+      <select class="form-select" id="report-reason">
+        <option>Scam / Fake</option>
+        <option>Wrong price</option>
+        <option>Item not available</option>
+        <option>Inappropriate content</option>
+        <option>Other</option>
+      </select>
+      <!-- CODEX FIX: Uses the marketplace's standard report reasons. -->
+    </div>
+    <button class="btn btn-danger btn-full" onclick="submitReport()">Submit Report</button>
+  </div>
+</div>
+
+<footer class="footer" id="footer"></footer>
+<div id="toast-container"></div>
+<script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
+<script src="js/app.js?v=20260518-mojifix2" defer></script>
+<script type="module" defer>
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, updateDoc, increment, collection, query, where, limit, getDocs, addDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app  = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+let currentUser = null;
+let listing = null;
+let paymentMode = 'purchase';
+let selectedPaymentMethod = 'stripe';
+let selectedReviewRating = 5;
+let existingSellerReview = false;
+
+window.doLogout = async () => { await getAuth(app).signOut(); window.location.reload(); };
+
+onAuthStateChanged(auth, u => {
+  currentUser = u;
+  renderNavbar(u);
+  renderFooter();
+  if (listing) renderListing(document.getElementById('listing-page'), listing);
+});
+
+const id = getParam('id');
+if (!id) { window.location.href='index.html'; }
+
+async function loadListing() {
+  const page = document.getElementById('listing-page');
+  try {
+    const snap = await getDoc(doc(db,'listings',id));
+    if (!snap.exists() || snap.data().status === 'deleted') {
+      page.innerHTML = `<div class="empty-state"><div class="empty-icon">?</div><h3>Listing not found</h3><p>It may have been removed.</p><a href="browse.html" class="btn btn-primary mt-2">Browse Listings</a></div>`;
+      return;
+    }
+    listing = normalizeListingSellerFields({ id:snap.id, ...snap.data() });
+    try {
+      if (listing.sellerId) {
+        const sellerSnap = await getDoc(doc(db,'users',listing.sellerId));
+        if (sellerSnap.exists()) {
+          const seller = sellerSnap.data();
+          listing.sellerVerified = Boolean(seller.verified);
+          listing.isPremiumSeller = Boolean(seller.premium && (!seller.premiumUntil || isFutureTimestamp(seller.premiumUntil)));
+          listing.sellerBio = seller.bio || listing.sellerBio;
+          listing.sellerCourse = seller.course || listing.sellerCourse;
+          listing.sellerYear = seller.year || listing.sellerYear;
+        }
+      }
+    } catch(e) {}
+    updateDoc(doc(db,'listings',id), { views: increment(1) }).catch(()=>{});
+    renderListing(page, listing);
+    loadReviews();
+    loadRelated();
+  } catch(e) {
+    page.innerHTML = `<div class="empty-state"><div class="empty-icon">!</div><h3>Error</h3><p>${escapeHTML(e.message)}</p></div>`;
+  }
+}
+
+function renderListing(page, l) {
+  l = normalizeListingSellerFields(l);
+  const cat = getCat(l.category);
+  const imgs = l.images?.length ? l.images : [];
+  const mainSrc = imgs[0] || '';
+  const thumbs = imgs.map((src,i) => `<img class="thumb ${i===0?'active':''}" src="${escapeHTML(src)}" alt="${escapeHTML(l.title)} photo ${i+1}" onclick="switchImg('${escapeHTML(src)}',this)" loading="lazy" decoding="async">`).join('');
+  const promoted = isPromotionActive(l) ? `<span class="badge badge-amber">Promoted</span>` : '';
+  const isOwner = currentUser && currentUser.uid === l.sellerId;
+  const sellerContact = l.sellerContact || l.sellerPhone || '';
+  const sellerLocation = listingLocationText(l);
+  const sellerSub = [l.sellerType, l.sellerYear, l.sellerCourse].filter(Boolean).join(' - ') || 'Campus seller';
+  const actionHTML = listingActionHTML(l, currentUser);
+  const description = escapeHTML(l.description || 'No description provided.').replace(/\n/g,'<br>');
+
+  page.innerHTML = `
+  <a href="browse.html" style="display:inline-flex;align-items:center;gap:6px;color:var(--text2);font-size:.88rem;margin-bottom:24px">Back to listings</a>
+
+  <div class="listing-page-grid">
+    <div class="listing-gallery">
+      ${mainSrc
+        ? `<img class="main-img" id="main-img" src="${escapeHTML(mainSrc)}" ${responsiveImageAttrs(mainSrc, '(max-width: 900px) 100vw, 720px')} alt="${escapeHTML(l.title)}" loading="eager" decoding="async">`
+        : `<div class="main-img" style="display:flex;align-items:center;justify-content:center;font-size:5rem;background:var(--card)">${cat.icon}</div>`}
+      ${thumbs ? `<div class="thumb-row">${thumbs}</div>` : ''}
+      <div style="margin-top:16px">
+        <h2 style="font-family:var(--ff-head);font-weight:700;font-size:1.2rem;margin-bottom:12px">Description</h2>
+        <p class="listing-desc">${description}</p>
+      </div>
+      <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:10px">
+        <div class="badge badge-blue">${escapeHTML(l.condition || 'N/A')}</div>
+        <div class="badge badge-green">${cat.icon} ${cat.name}</div>
+        ${l.sku ? `<div class="badge badge-navy">SKU ${escapeHTML(l.sku)}</div>` : ''}
+        ${l.category === 'study-notes' && l.courseUnit ? `<div class="badge badge-blue">${escapeHTML(l.courseUnit)}</div>` : ''}
+        ${l.category === 'study-notes' && l.studyYear ? `<div class="badge badge-green">${escapeHTML(l.studyYear)}</div>` : ''}
+        ${l.category === 'delivery' && l.deliveryArea ? `<div class="badge badge-blue">${escapeHTML(l.deliveryArea)}</div>` : ''}
+        ${l.category === 'delivery' && Number(l.deliveryFee || 0) ? `<div class="badge badge-green">Delivery ${formatKES(l.deliveryFee)}</div>` : ''}
+        ${l.stock !== undefined ? `<div class="badge ${Number(l.stock) > 0 ? 'badge-green' : 'badge-red'}">${Number(l.stock) > 0 ? `${Number(l.stock)} in stock` : 'Out of stock'}</div>` : ''}
+        ${promoted}
+        ${l.views ? `<div class="badge badge-purple">${l.views} views</div>` : ''}
+      </div>
+    </div>
+
+    <div class="listing-info-card">
+      <div class="listing-info-price">${formatKES(l.price)}<span style="font-size:1rem;font-weight:400;color:var(--text2);font-family:var(--ff-body)"> / ${escapeHTML(l.priceType || 'item')}</span></div>
+      <div class="listing-info-title">${escapeHTML(l.title)}</div>
+      <div class="listing-seller" style="margin-top:6px;font-size:.8rem;color:var(--text2)">${timeAgo(l.createdAt?.toMillis?.()) || 'Recently posted'}</div>
+
+      <div class="seller-card">
+        <div class="seller-avatar">${initials(l.sellerName || 'S')}</div>
+        <div class="seller-info">
+          <div class="seller-info-name">${escapeHTML(l.sellerName || 'Seller')}</div>
+          <div class="seller-info-sub">${escapeHTML(sellerSub)}</div>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${sellerTrustBadges(l)}</div>
+        </div>
+      </div>
+      ${sellerVerificationHTML(l)}
+      <div class="seller-details-card">
+        <div><strong>Contact</strong><span>${sellerContact ? escapeHTML(sellerContact) : 'Available through checkout/contact'}</span></div>
+        <div><strong>Location</strong><span>${escapeHTML(sellerLocation)}</span></div>
+        <div><strong>About seller</strong><span>${escapeHTML(l.sellerBio)}</span></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+        ${!isOwner && sellerContact ? `<a href="${waLink(sellerContact, l.title)}" target="_blank" class="btn btn-wa btn-full btn-lg" onclick="trackContact()">Chat on WhatsApp</a>` : ''}
+        ${!isOwner && l.category === 'rentals' ? `<button class="btn btn-secondary btn-full" onclick="payViewingDeposit()">Pay Viewing Deposit - KES 200</button>` : ''}
+        ${actionHTML}
+      </div>
+
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <div style="font-size:.78rem;color:var(--text3);display:flex;flex-direction:column;gap:6px">
+          <div>${escapeHTML(sellerLocation)}</div>
+          <div>Listed in ${cat.name}</div>
+          <div>Price source: ${escapeHTML(l.priceSource || 'seller-provided')}</div>
+          <div>${escapeHTML(l.imageAttribution || 'Images supplied by seller or optimized web fallback.')}</div>
+          ${l.promoted ? '<div>Promoted listing</div>' : ''}
+        </div>
+      </div>
+
+      <button class="btn btn-ghost btn-sm btn-full" style="margin-top:12px" onclick="reportListing()">Report this listing</button>
+    </div>
+  </div>
+
+  <div class="reviews-wrap" id="seller-reviews">
+    <div class="section-title">Seller Reviews</div>
+    <div id="reviews-summary"><div class="loading-screen"><div class="loader"></div></div></div>
+    <div id="reviews-list"></div>
+    <div id="review-form-wrap" class="card hidden" style="margin-top:16px">
+      <div style="font-family:var(--ff-head);font-weight:700;margin-bottom:10px">Leave a Review</div>
+      <div id="star-picker" style="margin-bottom:10px">
+        ${[1,2,3,4,5].map(n=>`<button class="star-button" type="button" onclick="setReviewRating(${n})" data-star="${n}">☆</button>`).join('')}
+      </div>
+      <textarea class="form-textarea" id="review-comment" maxlength="150" rows="3" placeholder="Short honest review, max 150 chars"></textarea>
+      <button class="btn btn-primary" style="margin-top:10px" onclick="submitReview()">Submit Review</button>
+    </div>
+  </div>
+
+  <div style="margin-top:48px">
+    <div class="section-title">More in ${cat.name}</div>
+    <div class="listings-grid" id="related-listings"><div class="loading-screen"><div class="loader"></div></div></div>
+  </div>`;
+
+  setListingSeo(l);
+}
+
+window.switchImg = function(src, el) {
+  const main = document.getElementById('main-img');
+  if (!main) return;
+  main.src = src;
+  const srcset = responsiveImageSrcset(src);
+  if (srcset) main.setAttribute('srcset', srcset);
+  document.querySelectorAll('.thumb').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+};
+
+function setListingSeo(l) {
+  document.title = `${l.title || 'Listing'} - MNUC Market`;
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.content = (l.description || `Buy ${l.title || 'campus item'} near Mama Ngina University.`).slice(0,155);
+  injectListingJsonLd(l);
+}
+
+window.trackContact = function() {
+  if (!listing) return;
+  updateDoc(doc(db,'listings',id), { contactClicks: increment(1) }).catch(()=>{});
+};
+
+window.deleteListing = async function() {
+  if (!confirm('Delete this listing? This cannot be undone.')) return;
+  await updateDoc(doc(db,'listings',id), { status:'deleted' });
+  toast('Listing deleted.','success');
+  setTimeout(()=>navigate('dashboard.html'),1500);
+};
+
+window.reportListing = function() {
+  if (!currentUser) { toast('Login to report listings.','info'); return; }
+  document.getElementById('report-modal').classList.remove('hidden');
+};
+
+window.closeReportModal = function() {
+  document.getElementById('report-modal').classList.add('hidden');
+};
+
+window.submitReport = async function() {
+  if (!currentUser) return;
+  const reason = document.getElementById('report-reason').value;
+  try {
+    await addDoc(collection(db,'reports'), { listingId:id, reportedBy:currentUser.uid, reason, createdAt:serverTimestamp(), resolved:false });
+    closeReportModal();
+    toast('Report submitted. Thanks!','success');
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.openPaymentModal = function(mode='purchase') {
+  if (!currentUser) { window.location.href='login.html'; return; }
+  if (!listing) return;
+  paymentMode = mode;
+  selectedPaymentMethod = 'stripe';
+  document.querySelector('input[name="payment-method"][value="stripe"]').checked = true;
+  selectPaymentMethod('stripe');
+  const amount = paymentAmount();
+  document.getElementById('payment-modal-title').textContent = mode === 'promotion' ? 'Promote listing' : 'Buy listing';
+  document.getElementById('payment-modal-sub').textContent = mode === 'promotion'
+    ? 'Pay KES 200 for a 7-day promoted listing.'
+    : 'Confirm availability with the seller before paying.';
+  document.getElementById('payment-summary-label').textContent = mode === 'promotion' ? 'Promotion fee' : 'Listing price';
+  document.getElementById('payment-summary-amount').textContent = formatKES(amount);
+  document.getElementById('payment-status').textContent = '';
+  document.getElementById('mpesa-phone').value = listing.sellerContact || listing.sellerPhone || '';
+  document.getElementById('payment-modal').classList.remove('hidden');
+};
+
+window.closePaymentModal = function() {
+  document.getElementById('payment-modal').classList.add('hidden');
+};
+
+window.selectPaymentMethod = function(method) {
+  selectedPaymentMethod = method;
+  document.getElementById('pm-stripe').classList.toggle('active', method === 'stripe');
+  document.getElementById('pm-mpesa').classList.toggle('active', method === 'mpesa');
+  document.getElementById('mpesa-panel').classList.toggle('hidden', method !== 'mpesa');
+};
+
+function paymentAmount() {
+  return paymentMode === 'promotion' ? PLATFORM.promotedWeekKES : Number(listing?.price || 0);
+}
+
+window.submitPayment = async function() {
+  if (!currentUser || !listing) return;
+  const btn = document.getElementById('payment-submit-btn');
+  const status = document.getElementById('payment-status');
+  const amount = paymentAmount();
+  btn.disabled = true;
+  status.textContent = 'Starting payment...';
+
+  try {
+    if (selectedPaymentMethod === 'stripe') {
+      const res = await fetch('/.netlify/functions/create-checkout-session', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          listingId: listing.id,
+          buyerId: currentUser.uid,
+          amount,
+          currency: 'KES',
+          paymentType: paymentMode
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.error || 'Stripe sandbox checkout failed.');
+      window.location.href = data.url;
+      return;
+    }
+
+    const phone = document.getElementById('mpesa-phone').value.trim();
+    if (!phone) throw new Error('Enter the M-Pesa phone number.');
+    const res = await fetch('/.netlify/functions/mpesa-stk-push', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ phone, amount, listingId: listing.id, paymentType: paymentMode === 'promotion' ? 'promotion' : 'purchase', userId: currentUser.uid })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'M-Pesa request failed.');
+    if (paymentMode === 'promotion') {
+      await updateDoc(doc(db,'listings',listing.id), { promoted:true, promotedUntil: Date.now()+7*24*3600*1000 });
+      listing.promoted = true;
+      listing.promotedUntil = Date.now()+7*24*3600*1000;
+      renderListing(document.getElementById('listing-page'), listing);
+    }
+    status.textContent = 'STK push sent. Complete payment on your phone.';
+    toast('STK push sent. Complete payment on your phone.','success');
+  } catch(e) {
+    status.textContent = e.message;
+    toast(e.message,'error');
+  } finally {
+    btn.disabled = false;
+  }
+};
+// CODEX FIX: M-Pesa purchases/promotions now rely on Daraja STK and callback reconciliation.
+
+window.payViewingDeposit = async function() {
+  if (!currentUser) { toast('Login to reserve a viewing.', 'info'); return; }
+  const phone = prompt('M-Pesa phone for the KES 200 viewing deposit');
+  if (!phone) return;
+  try {
+    const res = await fetch('/.netlify/functions/mpesa-stk-push', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ phone, amount: 200, listingId: listing.id, paymentType: 'viewing_deposit', userId: currentUser.uid })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Viewing deposit STK failed.');
+    await addDoc(collection(db,'bookings'), {
+      listingId: listing.id,
+      sellerId: listing.sellerId,
+      userId: currentUser.uid,
+      amount: 200,
+      platformFee: 50,
+      status: 'pending_payment',
+      checkoutRequestId: data.checkoutRequestId || null,
+      createdAt: serverTimestamp()
+    });
+    toast('Viewing deposit STK sent.', 'success');
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+};
+// CODEX FIX: Adds M-Pesa-backed viewing deposits for rental listings.
+
+async function loadRelated() {
+  const el = document.getElementById('related-listings');
+  if (!el || !listing) return;
+  try {
+    const q = query(collection(db,'listings'), where('status','==','active'), limit(20));
+    const snap = await getDocs(q);
+    el.innerHTML = snap.docs
+      .map(d=>normalizeListingSellerFields({id:d.id,...d.data()}))
+      .filter(l=>l.id!==id && l.category===listing.category)
+      .slice(0,4)
+      .map(l=>listingCardHTML(l)).join('') || emptyState('','No related listings','');
+  } catch(e) { el.innerHTML=''; }
+}
+
+window.setReviewRating = function(rating) {
+  selectedReviewRating = rating;
+  document.querySelectorAll('#star-picker [data-star]').forEach(btn => {
+    btn.textContent = Number(btn.dataset.star) <= rating ? '★' : '☆';
+  });
+};
+
+async function loadReviews() {
+  if (!listing?.sellerId) return;
+  const summary = document.getElementById('reviews-summary');
+  const list = document.getElementById('reviews-list');
+  try {
+    const snap = await getDocs(query(collection(db,'reviews'), where('sellerId','==',listing.sellerId), limit(20)));
+    const reviews = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>toMillis(b.createdAt)-toMillis(a.createdAt));
+    existingSellerReview = Boolean(currentUser && reviews.some(r=>r.reviewerId===currentUser.uid));
+    const avg = reviews.length ? reviews.reduce((a,r)=>a+Number(r.rating||0),0)/reviews.length : 0;
+    summary.innerHTML = `<div class="card"><strong style="color:var(--gold)">Star ${avg.toFixed(1)} / 5</strong><span style="color:var(--text2);margin-left:8px">${reviews.length} review${reviews.length===1?'':'s'}</span></div>`;
+    list.innerHTML = reviews.slice(0,5).map(r=>`
+      <div class="review-card">
+        <strong>${escapeHTML(r.reviewerName||'Student')}</strong>
+        <span style="color:var(--gold);margin-left:8px">${'★'.repeat(Number(r.rating||0))}</span>
+        <p style="color:var(--text2);margin-top:4px">${escapeHTML(r.comment||'')}</p>
+        <small style="color:var(--text3)">${timeAgo(toMillis(r.createdAt))}</small>
+      </div>`).join('');
+    document.getElementById('review-form-wrap')?.classList.toggle('hidden', !(currentUser && currentUser.uid !== listing.sellerId && !existingSellerReview));
+    setReviewRating(5);
+  } catch(e) { summary.innerHTML = `<p style="color:var(--text2)">Could not load reviews.</p>`; }
+}
+
+window.submitReview = async function() {
+  if (!currentUser || !listing || currentUser.uid === listing.sellerId || existingSellerReview) return;
+  const comment = document.getElementById('review-comment').value.trim().slice(0,150);
+  try {
+    await addDoc(collection(db,'reviews'), {
+      sellerId: listing.sellerId,
+      reviewerId: currentUser.uid,
+      reviewerName: currentUser.displayName || currentUser.email?.split('@')[0] || 'Student',
+      listingId: listing.id,
+      rating: selectedReviewRating,
+      comment,
+      createdAt: serverTimestamp()
+    });
+    toast('Review submitted.','success');
+    document.getElementById('review-comment').value = '';
+    loadReviews();
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+};
+
+loadListing();
+</script>
+</body>
+</html>

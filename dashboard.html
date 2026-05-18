@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Dashboard - MNUC Market</title>
+<meta name="description" content="Manage your MNUC Market listings, profile, premium seller status and campus marketplace activity near Mama Ngina University College Juja.">
+<meta name="keywords" content="MNUC Market, Mama Ngina University College marketplace, campus buy sell Juja, student marketplace Kenya, MNUC Juja, fresher essentials Juja, student accommodation Juja">
+<meta name="robots" content="index, follow">
+<meta name="author" content="JBEE Creations">
+<link rel="canonical" href="https://mnuc-marketplace.netlify.app/dashboard.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MNUC Market">
+<meta property="og:title" content="My Dashboard - MNUC Market">
+<meta property="og:description" content="Manage your MNUC Market listings, profile, premium seller status and campus marketplace activity near Mama Ngina University College Juja.">
+<meta property="og:url" content="https://mnuc-marketplace.netlify.app/dashboard.html">
+<meta property="og:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta property="og:locale" content="en_KE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="My Dashboard - MNUC Market">
+<meta name="twitter:description" content="Manage your MNUC Market listings, profile, premium seller status and campus marketplace activity near Mama Ngina University College Juja.">
+<meta name="twitter:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="geo.region" content="KE-110">
+<meta name="geo.placename" content="Juja, Kiambu County, Kenya">
+<meta name="geo.position" content="-1.0982;37.0146">
+<meta name="ICBM" content="-1.0982, 37.0146">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="theme-color" content="#1a1a2e">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260518-mojifix2">
+<!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
+<!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
+<!-- CODEX FIX: Repaired mojibake in rendered text. -->
+<!-- CODEX FIX: Replaced remaining double-encoded icon fragments. -->
+<!-- CODEX FIX: Bumped asset version after rendered mojibake cleanup. -->
+</head>
+<body>
+<nav class="navbar" id="navbar"></nav>
+
+<div id="auth-gate" style="display:none;padding:80px 20px;text-align:center">
+  <h2 style="font-family:var(--ff-head);color:var(--gold);margin-bottom:10px">🔒 Login Required</h2>
+  <p style="color:var(--text2);margin-bottom:20px">Please sign in to access your dashboard.</p>
+  <a href="login.html" class="btn btn-primary btn-lg">Sign In</a>
+</div>
+
+<div id="dashboard" style="display:none">
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="sb-avatar">?</div>
+        <div class="sidebar-user-name" id="sb-name">Loading…</div>
+        <div class="sidebar-user-role" id="sb-role">Student · MNUC</div>
+      </div>
+      <div class="sidebar-section-label">Marketplace</div>
+      <a class="sidebar-link active" onclick="showTab('overview')"  id="sl-overview"><span class="si">📊</span> Overview</a>
+      <a class="sidebar-link"        onclick="showTab('listings')"  id="sl-listings"><span class="si">📦</span> My Listings</a>
+      <a class="sidebar-link"        onclick="showTab('saved')"     id="sl-saved"><span class="si">Saved</span> Saved Items</a>
+      <a class="sidebar-link"        onclick="showTab('reviews')"   id="sl-reviews"><span class="si">★</span> My Reviews</a>
+      <div class="sidebar-section-label">Account</div>
+      <a class="sidebar-link"        onclick="showTab('profile')"   id="sl-profile"><span class="si">👤</span> My Profile</a>
+      <a class="sidebar-link"        onclick="showTab('broadcasts')" id="sl-broadcasts"><span class="si">📢</span> Announcements</a>
+      <hr style="border:none;border-top:1px solid var(--border);margin:10px 16px">
+      <a class="sidebar-link" href="post.html"><span class="si">➕</span> Post Listing</a>
+      <a class="sidebar-link" href="browse.html"><span class="si">Search</span> Browse</a>
+      <a class="sidebar-link" href="index.html"><span class="si">Home</span> Home</a>
+      <a class="sidebar-link" onclick="doLogout()" style="color:var(--red)"><span class="si">🚪</span> Logout</a>
+    </aside>
+
+    <!-- Main -->
+    <div class="dashboard-main">
+
+      <!-- Overview Tab -->
+      <div class="tab-panel active" id="tab-overview">
+        <div class="admin-header">
+          <h2 class="admin-title">My Dashboard</h2>
+          <a href="post.html" class="btn btn-primary">+ Post Listing</a>
+        </div>
+        <div class="verification-banner hidden" id="verify-banner">
+          <strong>Verify your account</strong>
+          <p style="margin-top:4px">Your admission number is saved, but admin approval is still pending. Verified sellers get a trust badge on listings.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">My Listings</div><div class="stat-val" id="st-listings">—</div><div class="stat-sub">Active on platform</div></div>
+          <div class="stat-card"><div class="stat-label">Total Views</div><div class="stat-val" id="st-views">—</div><div class="stat-sub">Across all listings</div></div>
+          <div class="stat-card"><div class="stat-label">Saved Items</div><div class="stat-val" id="st-saved">—</div><div class="stat-sub">Items you saved</div></div>
+          <div class="stat-card"><div class="stat-label">Promoted</div><div class="stat-val" id="st-promoted">—</div><div class="stat-sub">Promoted listings</div></div>
+        </div>
+        <div class="card" style="margin-bottom:20px">
+          <div style="font-family:var(--ff-head);font-weight:700;margin-bottom:16px;font-size:1rem">📊 My Recent Listings</div>
+          <div id="overview-listings"><div class="loading-screen" style="min-height:120px"><div class="loader"></div></div></div>
+        </div>
+        <div class="card">
+          <div style="font-family:var(--ff-head);font-weight:700;margin-bottom:16px;font-size:1rem">🚀 Boost Your Visibility</div>
+          <p style="color:var(--text2);font-size:0.88rem;margin-bottom:16px">Promoted listings get 5× more views. Upgrade any listing for KES 200/week via M-Pesa.</p>
+          <a href="post.html#pricing" class="btn btn-primary">View Promotion Packages</a>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <div style="font-family:var(--ff-head);font-weight:700;margin-bottom:10px;font-size:1rem">Premium Seller</div>
+          <p id="premium-status" style="color:var(--text2);font-size:0.88rem;margin-bottom:16px">Checking status...</p>
+          <button class="btn btn-primary" onclick="openPremiumModal()">Go Premium - KES 200/month</button>
+        </div>
+      </div>
+
+      <!-- My Listings Tab -->
+      <div class="tab-panel" id="tab-listings">
+        <div class="admin-header">
+          <h2 class="admin-title">My Listings</h2>
+          <a href="post.html" class="btn btn-primary">+ New Listing</a>
+        </div>
+        <div id="my-listings-wrap"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <!-- Saved Tab -->
+      <div class="tab-panel" id="tab-saved">
+        <div class="admin-header"><h2 class="admin-title">Saved Items</h2></div>
+        <div id="saved-wrap"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <div class="tab-panel" id="tab-reviews">
+        <div class="admin-header"><h2 class="admin-title">My Reviews</h2></div>
+        <div id="my-reviews-wrap"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <!-- Profile Tab -->
+      <div class="tab-panel" id="tab-profile">
+        <div class="admin-header"><h2 class="admin-title">My Profile</h2></div>
+        <div style="max-width:560px">
+          <div class="card">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div class="form-grid">
+                <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" id="p-name"></div>
+                <div class="form-group"><label class="form-label">Phone</label><input type="text" class="form-input" id="p-phone"></div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Course</label>
+                  <select class="form-select" id="p-course">
+                    <option value="">Select…</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Year</label>
+                  <select class="form-select" id="p-year">
+                    <option value="">Select…</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group"><label class="form-label">Admission Number</label><input type="text" class="form-input" id="p-studentid" placeholder="P01/2145/2025"></div>
+                <div class="form-group"><label class="form-label">Hostel / Location</label><input type="text" class="form-input" id="p-hostel"></div>
+              </div>
+              <label class="filter-check">
+                <input type="checkbox" id="p-email-notifications">
+                Email me when someone contacts me about my listing
+              </label>
+              <p class="form-hint">Email notifications are currently delivered manually. We are working on automated notifications.</p>
+              <button class="btn btn-primary" id="save-profile-btn">Save Profile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Broadcasts Tab -->
+      <div class="tab-panel" id="tab-broadcasts">
+        <div class="admin-header"><h2 class="admin-title">Campus Announcements</h2></div>
+        <div id="broadcasts-wrap"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Mark Sold Modal -->
+<div class="modal-overlay hidden" id="sold-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Mark as Sold?</div>
+      <button class="modal-close" onclick="document.getElementById('sold-modal').classList.add('hidden')">✕</button>
+    </div>
+    <p style="color:var(--text2);margin-bottom:20px">This will mark your listing as sold and remove it from active listings.</p>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" id="confirm-sold-btn">Yes, Mark Sold</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('sold-modal').classList.add('hidden')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="premium-modal">
+  <div class="modal payment-modal">
+    <div class="modal-header">
+      <div class="modal-title">Go Premium - KES 200/month</div>
+      <button class="modal-close" onclick="closePremiumModal()">x</button>
+    </div>
+    <p style="color:var(--text2);margin-bottom:16px">Premium sellers get unlimited free listings and a premium badge across their listings.</p>
+    <div class="form-group">
+      <label class="form-label">M-Pesa Phone Number</label>
+      <input type="tel" class="form-input" id="premium-phone" placeholder="0712345678">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="payPremium()">Pay via M-Pesa</button>
+  </div>
+</div>
+
+<footer class="footer" id="footer"></footer>
+<div id="toast-container"></div>
+<script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
+<script src="js/app.js?v=20260518-mojifix2" defer></script>
+  <script src="js/mpesa.js" defer></script>
+<script type="module" defer>
+import { initializeApp }   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, query, where, orderBy, limit, getDocs, doc, getDoc, updateDoc, deleteDoc, addDoc, serverTimestamp }
+                           from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app  = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+let currentUser = null;
+let currentProfile = {};
+
+window.doLogout = async () => { await auth.signOut(); window.location.href='login.html'; };
+
+// Populate profile selects
+const pc = document.getElementById('p-course');
+const py = document.getElementById('p-year');
+COURSES.forEach(c => { const o=document.createElement('option');o.value=o.textContent=c;pc.appendChild(o); });
+YEAR_OPTIONS.forEach(y => { const o=document.createElement('option');o.value=o.textContent=y;py.appendChild(o); });
+
+onAuthStateChanged(auth, async u => {
+  renderNavbar(u); renderFooter();
+  if (!u) { document.getElementById('auth-gate').style.display='block'; return; }
+  currentUser = u;
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('sb-avatar').textContent = initials(u.displayName||u.email);
+  document.getElementById('sb-name').textContent   = u.displayName || u.email.split('@')[0];
+
+  await loadProfile();
+  const tab = new URLSearchParams(window.location.search).get('tab') || 'overview';
+  showTab(tab);
+  loadBroadcasts();
+});
+
+window.showTab = function(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('[id^="sl-"]').forEach(l=>l.classList.remove('active'));
+  document.getElementById(`tab-${tab}`)?.classList.add('active');
+  document.getElementById(`sl-${tab}`)?.classList.add('active');
+  if (tab==='overview')   loadOverview();
+  if (tab==='listings')   loadMyListings();
+  if (tab==='saved')      loadSaved();
+  if (tab==='reviews')    loadMyReviews();
+  if (tab==='profile')    {} // already loaded
+};
+
+async function loadOverview() {
+  if (!currentUser) return;
+  try {
+    const snap = await getDocs(query(collection(db,'listings'), where('sellerId','==',currentUser.uid), where('status','in',['active','sold','pending','rejected']), limit(20)));
+    const listings = snap.docs.map(d=>({id:d.id,...d.data()}));
+    const active   = listings.filter(l=>l.status==='active');
+    const promoted = listings.filter(l=>l.promoted&&l.status==='active');
+    const views    = listings.reduce((a,l)=>a+(l.views||0),0);
+    document.getElementById('st-listings').textContent = active.length;
+    document.getElementById('st-views').textContent    = views;
+    document.getElementById('st-promoted').textContent = promoted.length;
+
+    // Saved count
+    try {
+      const sSnap = await getDocs(query(collection(db,'users',currentUser.uid,'saved'), limit(20)));
+      document.getElementById('st-saved').textContent = sSnap.size;
+    } catch(e) { document.getElementById('st-saved').textContent = '0'; }
+
+    const el = document.getElementById('overview-listings');
+    if (listings.length === 0) {
+      el.innerHTML = `<div class="onboarding-card"><h3>?? Welcome to MNUC Market!</h3><p>You have no listings yet. Post your first item free ? it takes 2 minutes.</p><a href="post.html" class="btn btn-primary">Post Your First Listing ? Free</a></div>`;
+      return;
+    }
+    const recentListings = listings.slice(0,4).map(l => `<div>${listingCardHTML(l)}${l.status === 'pending' ? '<div class="badge badge-amber mt-1">Your listing is pending review</div>' : ''}</div>`).join('');
+    el.innerHTML = `<div class="listings-grid">${recentListings}</div>`;
+    // CODEX FIX: Shows pending review state and onboarding when a seller has no listings.
+  } catch(e) { console.error(e); }
+}
+
+function renderPremiumAndVerification() {
+  const premiumActive = currentProfile.premium && (!currentProfile.premiumUntil || isFutureTimestamp(currentProfile.premiumUntil));
+  const premiumUntil = currentProfile.premiumUntil?.toDate?.().toLocaleDateString('en-KE') || (currentProfile.premiumUntil ? new Date(currentProfile.premiumUntil).toLocaleDateString('en-KE') : '');
+  const premiumStatus = document.getElementById('premium-status');
+  if (premiumStatus) premiumStatus.textContent = premiumActive ? `Premium active until ${premiumUntil || 'further notice'}.` : 'Free seller account. Upgrade for unlimited free listings and a premium badge.';
+  const verifyBanner = document.getElementById('verify-banner');
+  if (verifyBanner) verifyBanner.classList.toggle('hidden', Boolean(currentProfile.verified));
+}
+
+async function loadMyListings() {
+  const el = document.getElementById('my-listings-wrap');
+  if (!currentUser) return;
+  try {
+    const snap = await getDocs(query(collection(db,'listings'), where('sellerId','==',currentUser.uid), orderBy('createdAt','desc'), limit(20)));
+    if (snap.empty) { el.innerHTML=emptyState('📦','No listings yet','','<a href="post.html" class="btn btn-primary mt-2">Post Your First Listing</a>'); return; }
+    el.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Listing</th><th>Price</th><th>Status</th><th>Views</th><th>Promoted</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${snap.docs.map(d=>{const l={id:d.id,...d.data()};return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px">
+                ${l.images?.[0]?`<img class="td-img" src="${l.images[0]}" alt="" loading="lazy" decoding="async">`:`<div class="td-img" style="display:flex;align-items:center;justify-content:center;background:var(--card2)">${getCat(l.category).icon}</div>`}
+                <div>
+                  <div style="font-weight:600;font-size:.88rem;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.title}</div>
+                  <div style="font-size:.74rem;color:var(--text2)">${timeAgo(l.createdAt?.toMillis?.())}</div>
+                </div>
+              </div>
+            </td>
+            <td style="font-weight:700;color:var(--gold)">${formatKES(l.price)}</td>
+            <td><span class="badge ${l.status==='active'?'badge-green':l.status==='sold'?'badge-blue':'badge-red'}">${l.status}</span></td>
+            <td style="color:var(--text2)">${l.views||0}</td>
+            <td>${l.promoted?'<span class="badge badge-gold">Promoted</span>':'<span style="color:var(--text3);font-size:.8rem">&mdash;</span>'}</td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap">
+              <a href="listing.html?id=${l.id}" class="btn btn-ghost btn-sm">View</a>
+              ${l.status==='active'?`<button class="btn btn-sm" style="background:rgba(14,165,114,.12);color:var(--green);border:1px solid rgba(14,165,114,.3)" onclick="markSold('${l.id}')">Sold</button>`:''}
+              <button class="btn btn-danger btn-sm" onclick="deleteListing('${l.id}')">Delete</button>
+            </td>
+          </tr>`;}).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } catch(e) { el.innerHTML=`<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+}
+
+async function loadSaved() {
+  const el = document.getElementById('saved-wrap');
+  if (!currentUser) return;
+  try {
+    const snap = await getDocs(query(collection(db,'users',currentUser.uid,'saved'), limit(20)));
+    if (snap.empty) { el.innerHTML=emptyState('Saved','No saved items','Browse listings and tap the heart to save them.','<a href="browse.html" class="btn btn-primary mt-2">Browse Listings</a>'); return; }
+    const ids = snap.docs.map(d=>d.id);
+    const listings = await Promise.all(ids.map(id=>getDoc(doc(db,'listings',id))));
+    const valid    = listings.filter(d=>d.exists()&&d.data().status==='active').map(d=>({id:d.id,...d.data()}));
+    if (valid.length===0) { el.innerHTML=emptyState('Saved','No active saved items','Some items may have been removed.'); return; }
+    el.innerHTML = `<div class="listings-grid">${valid.map(l=>listingCardHTML(l)).join('')}</div>`;
+  } catch(e) { el.innerHTML=`<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+}
+
+async function loadMyReviews() {
+  const el = document.getElementById('my-reviews-wrap');
+  if (!currentUser) return;
+  try {
+    const snap = await getDocs(query(collection(db,'reviews'), where('sellerId','==',currentUser.uid), limit(20)));
+    const reviews = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>toMillis(b.createdAt)-toMillis(a.createdAt));
+    const avg = reviews.length ? reviews.reduce((a,r)=>a+Number(r.rating||0),0)/reviews.length : 0;
+    el.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Average Rating</div><div class="stat-val">${avg.toFixed(1)}</div></div>
+        <div class="stat-card"><div class="stat-label">Review Count</div><div class="stat-val">${reviews.length}</div></div>
+      </div>
+      <div class="card">
+        ${reviews.slice(0,10).map(r=>`
+          <div class="review-card">
+            <strong>${escapeHTML(r.reviewerName||'Student')}</strong>
+            <span style="color:var(--gold);margin-left:8px">${'★'.repeat(Number(r.rating||0))}</span>
+            <p style="color:var(--text2);margin-top:4px">${escapeHTML(r.comment||'')}</p>
+            <small style="color:var(--text3)">${timeAgo(toMillis(r.createdAt))}</small>
+          </div>`).join('') || '<p style="color:var(--text2)">No reviews yet.</p>'}
+      </div>`;
+  } catch(e) { el.innerHTML=`<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+}
+
+async function loadProfile() {
+  if (!currentUser) return;
+  try {
+    const snap = await getDoc(doc(db,'users',currentUser.uid));
+    if (snap.exists()) {
+      const d = snap.data();
+      currentProfile = d;
+      document.getElementById('p-name').value     = d.name||'';
+      document.getElementById('p-phone').value    = d.phone||'';
+      document.getElementById('p-course').value   = d.course||'';
+      document.getElementById('p-year').value     = d.year||'';
+      document.getElementById('p-studentid').value= d.admissionNumber || d.studentId || '';
+      document.getElementById('p-hostel').value   = d.hostel||'';
+      document.getElementById('p-email-notifications').checked = Boolean(d.emailNotifications);
+      renderPremiumAndVerification();
+      document.getElementById('sb-role').textContent = [d.course, d.year].filter(Boolean).join(' · ') || 'Student · MNUC';
+    }
+  } catch(e) {}
+}
+
+async function loadBroadcasts() {
+  const el = document.getElementById('broadcasts-wrap');
+  try {
+    const snap = await getDocs(query(collection(db,'broadcasts'), orderBy('createdAt','desc'), limit(20)));
+    if (snap.empty) { el.innerHTML='<p style="color:var(--text2);padding:20px">No announcements yet.</p>'; return; }
+    el.innerHTML = snap.docs.map(d=>{const b=d.data(); return `
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <strong style="font-family:var(--ff-head)">${b.title}</strong>
+          <span class="badge ${b.type==='alert'?'badge-red':b.type==='promo'?'badge-gold':'badge-blue'}">${b.type||'info'}</span>
+        </div>
+        <p style="font-size:.87rem;color:var(--text2);line-height:1.6">${b.body}</p>
+        <p style="font-size:.74rem;color:var(--text3);margin-top:8px">${b.createdAt?.toDate?.().toLocaleString('en-KE')||'—'}</p>
+      </div>`;}).join('');
+  } catch(e) {}
+}
+
+document.getElementById('save-profile-btn').onclick = async () => {
+  if (!currentUser) return;
+  const btn = document.getElementById('save-profile-btn');
+  btn.disabled=true; btn.textContent='Saving…';
+  try {
+    await updateDoc(doc(db,'users',currentUser.uid), {
+      name:      document.getElementById('p-name').value.trim(),
+      phone:     document.getElementById('p-phone').value.trim(),
+      course:    document.getElementById('p-course').value,
+      year:      document.getElementById('p-year').value,
+      admissionNumber: document.getElementById('p-studentid').value.trim().toUpperCase(),
+      studentId: document.getElementById('p-studentid').value.trim().toUpperCase(),
+      hostel:    document.getElementById('p-hostel').value.trim(),
+      emailNotifications: document.getElementById('p-email-notifications').checked,
+    });
+    currentProfile = {
+      ...currentProfile,
+      name: document.getElementById('p-name').value.trim(),
+      phone: document.getElementById('p-phone').value.trim(),
+      course: document.getElementById('p-course').value,
+      year: document.getElementById('p-year').value,
+      admissionNumber: document.getElementById('p-studentid').value.trim().toUpperCase(),
+      studentId: document.getElementById('p-studentid').value.trim().toUpperCase(),
+      hostel: document.getElementById('p-hostel').value.trim(),
+      emailNotifications: document.getElementById('p-email-notifications').checked
+    };
+    renderPremiumAndVerification();
+    toast('Profile updated!','success');
+  } catch(e) { toast(e.message,'error'); }
+  btn.disabled=false; btn.textContent='Save Profile';
+};
+
+window.openPremiumModal = function() {
+  document.getElementById('premium-phone').value = currentProfile.phone || '';
+  document.getElementById('premium-modal').classList.remove('hidden');
+};
+
+window.closePremiumModal = function() {
+  document.getElementById('premium-modal').classList.add('hidden');
+};
+
+window.payPremium = function() {
+  if (!currentUser) { toast('Please log in first.', 'error'); return; }
+  MpesaPay.showPaymentModal({
+    db,
+    amount:      PLATFORM.premiumMonthKES,
+    label:       'Premium Seller Badge (30 days)',
+    paymentType: 'premium',
+    listingId:   currentUser.uid,
+    userId:      currentUser.uid,
+    onSuccess: (receipt) => {
+      closePremiumModal();
+      // Firestore user doc updated by callback — reload profile in 3s
+      toast('Premium activated! Your badge will appear shortly. Receipt: ' + receipt, 'success');
+      setTimeout(() => loadUserProfile && loadUserProfile(), 3000);
+    },
+    onFailure: (reason) => {
+      if (reason && reason !== 'Payment cancelled') toast(reason, 'error');
+    },
+  });
+};
+
+let pendingSoldId = null;
+window.markSold = function(id) {
+  pendingSoldId = id;
+  document.getElementById('sold-modal').classList.remove('hidden');
+};
+document.getElementById('confirm-sold-btn').onclick = async () => {
+  if (!pendingSoldId) return;
+  await updateDoc(doc(db,'listings',pendingSoldId), { status:'sold' });
+  toast('Marked as sold!','success');
+  document.getElementById('sold-modal').classList.add('hidden');
+  loadMyListings();
+};
+
+window.deleteListing = async function(id) {
+  if (!confirm('Delete this listing? This cannot be undone.')) return;
+  await updateDoc(doc(db,'listings',id), { status:'deleted' });
+  toast('Listing deleted.','success');
+  loadMyListings(); loadOverview();
+};
+</script>
+</body>
+</html>

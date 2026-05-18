@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-site-verification" content="wsdWlwbMN8Gb-X8sCDrpSI055_3InMafVgk8piQqkrs" />
+<title>MNUC Market - Buy, Sell & Book Near Campus | Mama Ngina University College Juja</title>
+<meta name="description" content="Buy, sell and book student essentials near Mama Ngina University College in Juja. Find accommodation, beddings, electronics, food, services and fresher supplies on MNUC Market.">
+<meta name="keywords" content="MNUC Market, Mama Ngina University College marketplace, campus buy sell Juja, student marketplace Kenya, MNUC Juja, fresher essentials Juja, student accommodation Juja">
+<meta name="robots" content="index, follow">
+<meta name="author" content="JBEE Creations">
+<link rel="canonical" href="https://mnuc-marketplace.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MNUC Market">
+<meta property="og:title" content="MNUC Market - Buy, Sell & Book Near Campus | Mama Ngina University College Juja">
+<meta property="og:description" content="Buy, sell and book student essentials near Mama Ngina University College in Juja. Find accommodation, beddings, electronics, food, services and fresher supplies on MNUC Market.">
+<meta property="og:url" content="https://mnuc-marketplace.netlify.app/">
+<meta property="og:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta property="og:locale" content="en_KE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MNUC Market - Buy, Sell & Book Near Campus | Mama Ngina University College Juja">
+<meta name="twitter:description" content="Buy, sell and book student essentials near Mama Ngina University College in Juja. Find accommodation, beddings, electronics, food, services and fresher supplies on MNUC Market.">
+<meta name="twitter:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="geo.region" content="KE-110">
+<meta name="geo.placename" content="Juja, Kiambu County, Kenya">
+<meta name="geo.position" content="-1.0982;37.0146">
+<meta name="ICBM" content="-1.0982, 37.0146">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="theme-color" content="#1a1a2e">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260518-mojifix2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MNUC Market","url":"https://mnuc-marketplace.netlify.app/","potentialAction":{"@type":"SearchAction","target":"https://mnuc-marketplace.netlify.app/browse.html?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineBusiness","name":"MNUC Market","url":"https://mnuc-marketplace.netlify.app/","telephone":"+254716356483","email":"info@jbeecreations.co.ke","priceRange":"KES 0 - KES 50000","currenciesAccepted":"KES","address":{"@type":"PostalAddress","addressLocality":"Juja","addressRegion":"Kiambu County","addressCountry":"KE"}}</script>
+<!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
+<!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
+<!-- CODEX FIX: Repaired mojibake in rendered text. -->
+<!-- CODEX FIX: Replaced remaining double-encoded icon fragments. -->
+<!-- CODEX FIX: Bumped asset version after rendered mojibake cleanup. -->
+</head>
+<body>
+<nav class="navbar" id="navbar"></nav>
+
+<!-- Admin contact panel (floating) -->
+<div id="admin-contact-panel" class="admin-contact-panel" aria-hidden="false">
+  <div class="admin-contact-inner">
+    <div class="admin-info">
+      <div class="admin-name">JBEECREATIONS</div>
+      <div class="admin-role">Campus Support</div>
+      <a href="mailto:info@jbeecreations.co.ke" class="admin-email">info@jbeecreations.co.ke</a>
+      <a href="#" class="admin-phone" id="admin-phone-link">+254716356483</a>
+    </div>
+    <div class="admin-actions">
+      <button class="btn btn-wa" id="admin-wa-btn">Message on WhatsApp</button>
+      <button class="admin-panel-close" id="admin-panel-close" aria-label="Close">&#x2715;</button>
+      <!-- CODEX FIX: Uses a numeric close glyph entity for consistent admin panel rendering. -->
+    </div>
+  </div>
+</div>
+
+<!-- Collapsed mobile toggle -->
+<button id="admin-contact-toggle" class="admin-contact-toggle" aria-label="Contact Admin">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 1 0-1.6 4.8L22 22l-5.7-2.6A8.48 8.48 0 0 0 21 11.5z" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-brand">
+        <img src="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png" alt="MNUC" class="hero-brand-logo" onerror="this.style.display='none'">
+        <div class="hero-brand-sep"></div>
+        <div class="hero-brand-info">
+          <strong>Mama Ngina University College</strong>
+          Juja Campus · Shaping the Future
+        </div>
+      </div>
+      <div class="hero-tag">The #1 Student Marketplace at MNUC, Juja</div>
+      <h1 class="hero-headline">Buy. Sell. Book.<br><em>Thrive on Campus.</em></h1>
+      <p class="hero-sub">Everything a MNUC student needs — beddings, electronics, accommodation, services, books and more. All in one trusted place.</p>
+      <div class="hero-actions">
+        <a href="browse.html" class="btn btn-primary btn-lg">Browse Listings</a>
+        <a href="post.html"   class="btn btn-secondary btn-lg">Sell Something</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong id="stat-listings">—</strong><span>Active Listings</span></div>
+        <div class="hero-stat"><strong id="stat-sellers">—</strong><span>Students</span></div>
+        <div class="hero-stat"><strong>12</strong><span>Categories</span></div>
+      </div>
+    </div>
+    <div class="hero-cards">
+      <div class="hero-journey-card gold-card" onclick="navigate('browse.html',{cat:'beddings'})">
+        <div class="jc-icon" data-market-icon="bed"></div>
+        <div class="jc-title">Buy Essentials</div>
+        <div class="jc-sub">Beddings, household &amp; fresher items</div>
+      </div>
+      <div class="hero-journey-card" onclick="navigate('post.html')">
+        <div class="jc-icon" data-market-icon="package"></div>
+        <div class="jc-title">Sell to Campus</div>
+        <div class="jc-sub">Post your listing for free in 2 mins</div>
+      </div>
+      <div class="hero-journey-card" onclick="navigate('browse.html',{cat:'rentals'})">
+        <div class="jc-icon" data-market-icon="home"></div>
+        <div class="jc-title">Find a Room</div>
+        <div class="jc-sub">Hostels, bedsitters near MNUC</div>
+      </div>
+      <div class="hero-journey-card" onclick="navigate('browse.html',{cat:'services'})">
+        <div class="jc-icon" data-market-icon="tools"></div>
+        <div class="jc-title">Get Help</div>
+        <div class="jc-sub">Tutoring, printing, delivery &amp; more</div>
+      </div>
+      <div class="hero-journey-card" onclick="navigate('browse.html',{cat:'books'})">
+        <div class="jc-icon" data-market-icon="book"></div>
+        <div class="jc-title">Study Resources</div>
+        <div class="jc-sub">Notes, past papers, textbooks</div>
+      </div>
+      <div class="hero-journey-card" onclick="navigate('browse.html',{cat:'food'})">
+        <div class="jc-icon" data-market-icon="bowl"></div>
+        <div class="jc-title">Food & Snacks</div>
+        <div class="jc-sub">Campus food vendors &amp; meal plans</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+<div class="container">
+
+  <!-- Campus Banner -->
+  <div style="margin-top:32px" class="campus-banner">
+      <img src="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png" alt="MNUC" class="campus-banner-logo" loading="lazy" decoding="async" onerror="this.style.display='none'">
+    <div class="campus-banner-text">
+      <h3>The #1 Student Marketplace at MNUC, Juja</h3>
+      <p>Built for MNUC students · Juja Campus · Est. 2025</p>
+    </div>
+    <div class="campus-banner-badge">Student-first platform</div>
+  </div>
+
+  <!-- Fresher Banner (conditional) -->
+  <div class="fresher-banner" id="fresher-banner" style="display:none">
+    <div class="fresher-icon">🎉</div>
+    <div class="fresher-text">
+      <h3>Fresher Season is HERE!</h3>
+      <p>First years — find beddings, rooms &amp; essentials. Sellers — <a href="post.html" style="color:var(--gold)">post your stock now</a> and reach hundreds of new students.</p>
+    </div>
+    <a href="browse.html?fresher=1" class="btn btn-primary btn-sm" style="margin-left:auto;white-space:nowrap;flex-shrink:0">Shop Now →</a>
+  </div>
+
+  <section class="section-sm match-day-section" id="match-day-section" style="display:none">
+    <div class="section-title">Match Day at MNUC <a href="events.html">More plans</a></div>
+    <div class="match-row" id="match-day-row"></div>
+  </section>
+
+  <!-- Paid banner ads -->
+  <section class="section-sm" id="banner-ad-section" style="display:none">
+    <div class="banner-ad-slot" id="banner-ad-slot"></div>
+  </section>
+
+  <!-- Student Journeys -->
+  <section class="section-sm">
+    <div class="section-title">What do you need today?</div>
+    <div class="journey-grid">
+      <div class="journey-card" onclick="navigate('browse.html',{cat:'beddings'})">
+        <div class="j-icon" data-market-icon="bed"></div>
+        <div class="j-title">Buy Essentials</div>
+        <div class="j-sub">Beddings, kitchen items &amp; everything a fresher needs</div>
+        <div class="j-cta">Browse now →</div>
+      </div>
+      <div class="journey-card" onclick="navigate('post.html')">
+        <div class="j-icon" data-market-icon="package"></div>
+        <div class="j-title">Sell to Students</div>
+        <div class="j-sub">List for free and reach thousands of MNUC students instantly</div>
+        <div class="j-cta">Post free →</div>
+      </div>
+      <div class="journey-card" onclick="navigate('browse.html',{cat:'rentals'})">
+        <div class="j-icon" data-market-icon="home"></div>
+        <div class="j-title">Book Accommodation</div>
+        <div class="j-sub">Hostels, bedsitters and rooms near campus</div>
+        <div class="j-cta">Find rooms →</div>
+      </div>
+      <div class="journey-card" onclick="navigate('browse.html',{cat:'services'})">
+        <div class="j-icon" data-market-icon="tools"></div>
+        <div class="j-title">Get Help</div>
+        <div class="j-sub">Tutoring, printing, laundry, delivery &amp; campus services</div>
+        <div class="j-cta">Find services →</div>
+      </div>
+      <div class="journey-card" onclick="navigate('browse.html',{cat:'books'})">
+        <div class="j-icon" data-market-icon="book"></div>
+        <div class="j-title">Study &amp; Revise</div>
+        <div class="j-sub">Notes, past papers, textbooks and academic resources</div>
+        <div class="j-cta">Get resources →</div>
+      </div>
+      <div class="journey-card" onclick="navigate('post.html#pricing')">
+        <div class="j-icon" data-market-icon="sparkle"></div>
+        <div class="j-title">Promote Your Listing</div>
+        <div class="j-sub">Get 5× more views with a promoted listing — from KES 200/week</div>
+        <div class="j-cta">See packages →</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- Categories -->
+  <section class="section-sm marketplace-categories">
+    <div class="section-title">Shop by Category <a href="browse.html">See all →</a></div>
+    <div class="commerce-category-row" id="cat-grid"></div>
+  </section>
+
+  <hr class="divider">
+
+  <section class="section-sm campus-feed" id="campus-feed">
+    <div class="section-title">Campus Feed - What Students Are Saying <a href="events.html#campus-feed-full">See all campus updates</a></div>
+    <div class="feed-composer">
+      <textarea class="form-textarea" id="feed-text" maxlength="200" rows="3" placeholder="What's happening on campus?"></textarea>
+      <div style="display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:10px">
+        <select class="form-select" id="feed-category" style="max-width:190px">
+          <option>General</option>
+          <option>Looking For</option>
+          <option>Lost & Found</option>
+          <option>Events</option>
+        </select>
+        <span style="color:var(--text3);font-size:.78rem" id="feed-count">0/200</span>
+        <button class="btn btn-primary" onclick="postFeed()">Post</button>
+      </div>
+    </div>
+    <div class="feed-list" id="feed-list"></div>
+    <div style="text-align:center;margin-top:14px"><button class="btn btn-secondary" id="feed-load-more" onclick="loadMoreFeed()" style="display:none">Load more</button></div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- Fresher Picks (conditional) -->
+  <section class="section-sm" id="fresher-section" style="display:none">
+    <div class="section-title">Beddings Everything a First Year Needs <a href="browse.html?fresher=1">View All</a></div>
+    <div class="listings-grid" id="fresher-listings"><div class="loading-screen"><div class="loader"></div></div></div>
+  </section>
+
+  <!-- Promoted -->
+  <section class="section-sm" id="promoted-section" style="display:none">
+    <div class="section-title">Promoted Listings</div>
+    <div class="listings-grid" id="promoted-listings"></div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- Recent Listings -->
+  <section class="section-sm">
+    <div class="section-title">🔥 Latest Listings <a href="browse.html">Browse all →</a></div>
+    <div class="listings-grid" id="recent-listings"><div class="loading-screen"><div class="loader"></div></div></div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- How it works -->
+  <section class="section-sm">
+    <div class="section-title">How MNUC Market Works</div>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-num">1</div>
+        <h3>Create Your Account</h3>
+        <p>Sign up free with your student email. Takes 60 seconds. No verification fees.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">2</div>
+        <h3>Post or Browse</h3>
+        <p>List your item with photos or search for what you need by category, price or course.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">3</div>
+        <h3>Connect via WhatsApp</h3>
+        <p>Contact the seller directly. Negotiate, meet on campus and close the deal safely.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">4</div>
+        <h3>Boost Your Listing</h3>
+        <p>Get 5× more visibility with promoted listings. Pay via M-Pesa — affordable and instant.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- Sell CTA -->
+  <section class="section-sm">
+    <div class="cta-strip">
+      <h2>Got something to sell?</h2>
+      <p>Post your first listing free. Reach thousands of MNUC students instantly — no commission, no hidden fees.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="post.html"   class="btn btn-primary btn-lg">Post a Listing — Free</a>
+        <a href="signup.html" class="btn btn-secondary btn-lg">Create Account</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm affiliate-section">
+    <div class="section-title">Can't find it on campus? Shop online 🛒</div>
+    <div class="affiliate-grid">
+      <div class="affiliate-card"><h3>Jumia Kenya</h3><p>Electronics, fashion & more</p><a class="btn btn-primary btn-sm" href="https://www.jumia.co.ke?utm_source=mnucmarket" target="_blank" rel="noreferrer">Shop on Jumia →</a></div>
+      <div class="affiliate-card"><h3>Kilimall</h3><p>Affordable deals delivered</p><a class="btn btn-primary btn-sm" href="https://www.kilimall.co.ke" target="_blank" rel="noreferrer">Shop on Kilimall →</a></div>
+      <div class="affiliate-card"><h3>Textbooks Kenya</h3><p>Academic books</p><a class="btn btn-primary btn-sm" href="https://books.google.com/books" target="_blank" rel="noreferrer">Find Textbooks →</a></div>
+    </div>
+    <p class="affiliate-note">These are partner links. MNUC Market may earn a small commission.</p>
+  </section>
+
+  <!-- Monetization Packages -->
+  <section class="section-sm" id="pricing">
+    <div class="section-title">Visibility Packages</div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="pricing-name">Free Tier</div>
+        <div class="pricing-price">KES 0<small>/listing</small></div>
+        <div class="pricing-desc">Perfect for getting started</div>
+        <ul class="pricing-features">
+          <li>1 free listing</li>
+          <li>WhatsApp contact button</li>
+          <li>Listed in all categories</li>
+          <li>Visible for 30 days</li>
+        </ul>
+        <button type="button" class="btn btn-secondary btn-full pay-now-btn" data-amount="0" data-desc="Free listing" data-package="free_listing">Post Free</button>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pricing-name">Promoted</div>
+        <div class="pricing-price">KES 200<small>/week</small></div>
+        <div class="pricing-desc">Get seen by more students</div>
+        <ul class="pricing-features">
+          <li>Promoted badge</li>
+          <li>Top placement in listings</li>
+          <li>5× more views on average</li>
+          <li>Visible on homepage</li>
+          <li>Priority in search results</li>
+        </ul>
+        <button type="button" class="btn btn-primary btn-full pay-now-btn" data-amount="200" data-desc="Promoted listing (7 days)" data-package="promoted_listing">Promote Now</button>
+      </div>
+      <div class="pricing-card">
+        <div class="pricing-name">Premium Seller</div>
+        <div class="pricing-price">KES 200<small>/month</small></div>
+        <div class="pricing-desc">For serious campus sellers</div>
+        <ul class="pricing-features">
+          <li>💎 Premium badge on profile</li>
+          <li>Unlimited listings</li>
+          <li>Seller analytics dashboard</li>
+          <li>Priority customer support</li>
+          <li>Featured in seller directory</li>
+        </ul>
+        <button type="button" class="btn btn-secondary btn-full pay-now-btn" data-amount="200" data-desc="Premium Seller (30 days)" data-package="premium_seller">Go Premium</button>
+      </div>
+      <div class="pricing-card">
+        <div class="pricing-name">Fresher Banner</div>
+        <div class="pricing-price">KES 500<small>/2 weeks</small></div>
+        <div class="pricing-desc">Dominate fresher season</div>
+        <ul class="pricing-features">
+          <li>🎉 Homepage banner slot</li>
+          <li>Fresher season targeting</li>
+          <li>2-week high-visibility run</li>
+          <li>Boosted in fresher section</li>
+          <li>Badge on all your listings</li>
+        </ul>
+        <button type="button" class="btn btn-secondary btn-full pay-now-btn" data-amount="500" data-desc="Fresher Banner (2 weeks)" data-package="fresher_banner">Book Banner</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WhatsApp Channel content strategy for JBEE:
+  Monday: New listings this week on MNUC Market -> browse.html
+  Wednesday: Today's best food deal near campus -> deals.html
+  Friday: Weekend events at MNUC -> events.html
+  Match days: Match today! Watch party at [venue] -> events.html
+  Fresher season: Everything a first year needs -> browse.html?fresher=1
+  -->
+  <section class="channel-join-strip">
+    <div>
+      <strong>Join MNUC Market on WhatsApp</strong>
+      <p style="color:var(--text2);font-size:.9rem;margin-top:4px">Get daily deals, events and campus updates straight to your phone.</p>
+    </div>
+    <a href="https://whatsapp.com/channel/0029VbCZJsl3AzNNgRpd7u31" target="_blank" rel="noreferrer" class="btn btn-wa">JOIN CHANNEL</a>
+  </section>
+
+</div>
+</main>
+
+<div class="modal-overlay hidden" id="payment-modal">
+  <div class="modal payment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-title">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="payment-title">Complete Package</div>
+        <p class="payment-modal-sub" id="payment-subtitle"></p>
+      </div>
+      <button class="modal-close" type="button" id="payment-close" aria-label="Close">&times;</button>
+    </div>
+
+    <form id="payment-form" novalidate>
+      <input type="hidden" id="payment-package">
+      <input type="hidden" id="payment-amount">
+      <input type="hidden" id="payment-desc">
+
+      <div class="payment-methods" role="tablist" aria-label="Payment method">
+        <label class="payment-method active">
+          <input type="radio" name="paymentMethod" value="mpesa" checked>
+          <span>M-Pesa</span>
+        </label>
+        <label class="payment-method">
+          <input type="radio" name="paymentMethod" value="card">
+          <span>Card</span>
+        </label>
+      </div>
+
+      <div class="payment-panel" data-method-panel="mpesa">
+        <div class="form-group">
+          <label class="form-label">M-Pesa Phone Number *</label>
+          <input type="tel" class="form-input" id="pay-phone" placeholder="07XXXXXXXX or 2547XXXXXXXX">
+          <span class="form-hint">Used to start the M-Pesa payment request for this package.</span>
+        </div>
+      </div>
+
+      <div class="payment-panel hidden" data-method-panel="card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Name on Card *</label>
+            <input type="text" class="form-input" id="card-name" placeholder="Student Name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Card Number *</label>
+            <input type="text" class="form-input" id="card-number" inputmode="numeric" placeholder="4242 4242 4242 4242">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Expiry *</label>
+            <input type="text" class="form-input" id="card-expiry" placeholder="MM/YY">
+          </div>
+          <div class="form-group">
+            <label class="form-label">CVC *</label>
+            <input type="text" class="form-input" id="card-cvc" inputmode="numeric" placeholder="123">
+          </div>
+        </div>
+      </div>
+
+      <div class="payment-summary">
+        <span>Total</span>
+        <strong id="payment-total">KES 0</strong>
+      </div>
+
+      <button class="btn btn-primary btn-full btn-lg" type="submit" id="payment-submit">Pay via M-Pesa</button>
+    </form>
+  </div>
+</div>
+
+<footer class="footer" id="footer"></footer>
+<div id="toast-container"></div>
+<script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
+<script src="js/app.js?v=20260518-mojifix2" defer></script>
+<script type="module" defer>
+import { initializeApp }                                    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged }                      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, query, where, orderBy, limit, getDocs, getCountFromServer, addDoc, serverTimestamp, doc, getDoc, setDoc, updateDoc, increment }
+                                                            from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app  = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+let currentUser = null;
+
+window.doLogout = async () => { await auth.signOut(); window.location.reload(); };
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  renderNavbar(user);
+  renderFooter();
+  loadStats();
+});
+
+// Professional e-commerce category navigation with real-photo styling.
+const HOME_CATEGORY_CARDS = [
+  {
+    id: 'beddings',
+    label: 'Beddings & Household',
+    kicker: 'Hostel essentials',
+    img: 'https://images.pexels.com/photos/3847560/pexels-photo-3847560.jpeg?auto=compress&cs=tinysrgb&w=900',
+    alt: 'Neat middle-class student room with affordable bedding and natural daylight'
+  },
+  {
+    id: 'rentals',
+    label: 'Rentals & Accommodation',
+    kicker: 'Bedsitters & rooms',
+    img: 'https://images.unsplash.com/photo-1772451433083-8f4685bdb11b?auto=format&fit=crop&w=900&q=74',
+    alt: 'Clean practical bedsitter-style rental room suitable for students'
+  },
+  {
+    id: 'electronics',
+    label: 'Electronics & Gadgets',
+    kicker: 'Student tech',
+    img: 'https://images.pexels.com/photos/12436097/pexels-photo-12436097.jpeg?auto=compress&cs=tinysrgb&w=900',
+    alt: 'Student laptop and phone workspace with natural light'
+  },
+  {
+    id: 'clothes',
+    label: 'Clothes & Fashion',
+    kicker: 'Campus style',
+    img: 'https://images.pexels.com/photos/6045285/pexels-photo-6045285.jpeg?auto=compress&cs=tinysrgb&w=900',
+    alt: 'Affordable campus fashion with clothes and sneakers in a realistic setup'
+  },
+  {
+    id: 'books',
+    label: 'Books & Stationery',
+    kicker: 'Study supplies',
+    img: 'https://images.pexels.com/photos/8296991/pexels-photo-8296991.jpeg?auto=compress&cs=tinysrgb&w=900',
+    alt: 'University books notebooks and study supplies on a student desk'
+  },
+  {
+    id: 'food',
+    label: 'Food & Snacks',
+    kicker: 'Meals near campus',
+    img: 'https://images.pexels.com/photos/7219747/pexels-photo-7219747.jpeg?auto=compress&cs=tinysrgb&w=900',
+    alt: 'Relatable student food and snacks arranged naturally on a table'
+  }
+];
+
+document.getElementById('cat-grid').innerHTML = HOME_CATEGORY_CARDS.map(c => `
+  <button class="commerce-category-card" type="button" onclick="navigate('browse.html',{cat:'${c.id}'})" aria-label="Browse ${c.label}">
+    <span class="commerce-category-imgwrap">
+      <img src="${c.img}" alt="${c.alt}" loading="lazy" decoding="async">
+    </span>
+    <span class="commerce-category-copy">
+      <span class="commerce-category-kicker">${c.kicker}</span>
+      <strong>${c.label}</strong>
+    </span>
+  </button>`).join('');
+
+// Fresher season
+if (isFresherSeason()) {
+  document.getElementById('fresher-banner').style.display = 'flex';
+  document.getElementById('fresher-section').style.display = 'block';
+  loadFresherListings();
+}
+
+async function loadFresherListings() {
+  const el = document.getElementById('fresher-listings');
+  try {
+    const cats = CATEGORIES.filter(c=>c.fresher).map(c=>c.id);
+    const snap = await getDocs(query(collection(db,'listings'), where('status','==','active'), limit(6)));
+    const fresherListings = snap.docs.map(d=>normalizeListingSellerFields({id:d.id,...d.data()})).filter(l=>cats.includes(l.category)).slice(0,6);
+    el.innerHTML = fresherListings.length === 0
+      ? emptyState('Beddings','No fresher listings yet','Be the first to post!','<a href="post.html" class="btn btn-primary mt-2">Post Now</a>')
+      : fresherListings.map(l=>listingCardHTML(l)).join('');
+  } catch(e) { el.innerHTML = `<p style="color:var(--text2);padding:20px">Could not load listings.</p>`; }
+}
+
+async function loadPromoted() {
+  try {
+    const snap = await getDocs(query(collection(db,'listings'), where('status','==','active'), limit(4)));
+    const promoted = sortMarketplaceListings(snap.docs.map(d=>normalizeListingSellerFields({id:d.id,...d.data()})).filter(l=>isPromotionActive(l))).slice(0,4);
+    if (promoted.length) {
+      document.getElementById('promoted-section').style.display = 'block';
+      document.getElementById('promoted-listings').innerHTML = promoted.map(l=>listingCardHTML(l)).join('');
+    }
+  } catch(e) {}
+}
+loadPromoted();
+
+async function loadRecent() {
+  const el = document.getElementById('recent-listings');
+  try {
+    const snap = await getDocs(query(collection(db,'listings'), where('status','==','active'), limit(8)));
+    const recentListings = sortMarketplaceListings(snap.docs.map(d=>normalizeListingSellerFields({id:d.id,...d.data()}))).slice(0,8);
+    el.innerHTML = recentListings.length === 0
+      ? emptyState('📦','No listings yet','Be the first seller on MNUC Market!','<a href="post.html" class="btn btn-primary mt-2">Post First Listing</a>')
+      : recentListings.map(l=>listingCardHTML(l)).join('');
+  } catch(e) { el.innerHTML = `<p style="color:var(--text2);padding:20px">Could not load listings.</p>`; }
+}
+loadRecent();
+
+async function loadStats() {
+  try {
+    const lSnap = await getCountFromServer(query(collection(db,'listings'), where('status','==','active')));
+    animateCounter(document.getElementById('stat-listings'), lSnap.data().count);
+  } catch(e) {}
+  try {
+    const uSnap = await getCountFromServer(collection(db,'users'));
+    animateCounter(document.getElementById('stat-sellers'), uSnap.data().count);
+  } catch(e) {}
+}
+loadStats();
+
+function animateCounter(element, target, duration = 1500) {
+  if (!element) return;
+  const start = performance.now();
+  const update = (time) => {
+    const elapsed = time - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    element.textContent = Math.round(eased * Number(target || 0)).toLocaleString('en-KE');
+    if (progress < 1) requestAnimationFrame(update);
+  };
+  requestAnimationFrame(update);
+}
+
+async function loadActiveBanner() {
+  try {
+    const snap = await getDocs(query(collection(db,'banners'), where('active','==',true), limit(20)));
+    const banner = snap.docs.map(d=>({id:d.id,...d.data()})).find(b=>isFutureTimestamp(b.expiresAt));
+    if (!banner) return;
+    document.getElementById('banner-ad-section').style.display = 'block';
+    document.getElementById('banner-ad-slot').innerHTML = `
+      <a href="${escapeHTML(banner.linkUrl || '#')}" target="_blank" rel="noreferrer">
+        <img src="${escapeHTML(banner.imageUrl)}" alt="${escapeHTML(banner.businessName || 'Campus advert')}" loading="lazy" decoding="async">
+        <span class="banner-ad-copy"><strong>${escapeHTML(banner.businessName || 'Campus Partner')}</strong><small>Sponsored campus offer</small></span>
+      </a>`;
+  } catch(e) {}
+}
+loadActiveBanner();
+
+const feedText = document.getElementById('feed-text');
+let feedVisible = 8;
+let allFeedPosts = [];
+feedText?.addEventListener('input', () => {
+  document.getElementById('feed-count').textContent = `${feedText.value.length}/200`;
+});
+
+async function loadMatchDays() {
+  const day = new Date().getDay();
+  if (![5,6,0].includes(day)) return;
+  try {
+    const snap = await getDocs(query(collection(db,'match_days'), where('active','==',true), limit(12)));
+    const matches = snap.docs.map(d=>({id:d.id,...d.data()})).filter(m=>isFutureTimestamp(m.matchTime));
+    if (!matches.length) return;
+    document.getElementById('match-day-section').style.display = 'block';
+    document.getElementById('match-day-row').innerHTML = matches.map(m=>`
+      <div class="match-card">
+        <div class="badge badge-amber">${escapeHTML(m.competition || 'Match')}</div>
+        <h3 style="font-family:var(--ff-head);margin:12px 0 6px">Football Match Day at MNUC</h3>
+        <div style="font-size:1.05rem;font-weight:900">${escapeHTML(m.homeTeam || 'Home')} vs ${escapeHTML(m.awayTeam || 'Away')}</div>
+        <p style="opacity:.86;margin-top:8px">${new Date(toMillis(m.matchTime)).toLocaleString('en-KE')} at ${escapeHTML(m.venue || 'Campus watch venue')}</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px">
+          <span class="badge ${Number(m.entryFee||0) === 0 ? 'badge-green' : 'badge-amber'}">${Number(m.entryFee||0) === 0 ? 'FREE' : formatKES(m.entryFee)}</span>
+          ${m.contactWhatsApp ? `<a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${formatWhatsAppPhone(m.contactWhatsApp)}">WhatsApp</a>` : ''}
+        </div>
+      </div>`).join('');
+  } catch(e) {}
+}
+loadMatchDays();
+
+async function loadFeed() {
+  const el = document.getElementById('feed-list');
+  try {
+    const snap = await getDocs(query(collection(db,'feed'), orderBy('createdAt','desc'), limit(20)));
+    allFeedPosts = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderFeed();
+  } catch(e) {
+    el.innerHTML = `<p style="color:var(--text2)">Could not load campus feed.</p>`;
+  }
+}
+
+function renderFeed() {
+  const el = document.getElementById('feed-list');
+  const posts = allFeedPosts.slice(0, feedVisible);
+  el.innerHTML = posts.length ? posts.map(p=>`
+    <div class="feed-post">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="feed-avatar">${initials(p.postedByName || 'S').slice(0,1)}</div>
+        <div style="flex:1">
+          <strong>${escapeHTML(p.postedByName || 'Student')}</strong>
+          <div style="color:var(--text3);font-size:.75rem">${timeAgo(toMillis(p.createdAt))}</div>
+        </div>
+        <span class="badge badge-blue">${escapeHTML(p.category || 'General')}</span>
+      </div>
+      <p style="color:var(--text2);line-height:1.55">${escapeHTML(p.text || '')}</p>
+      <button class="btn btn-ghost btn-sm" onclick="likeFeed('${p.id}')">Like ${Number(p.likes || 0)}</button>
+    </div>`).join('') : emptyState('','No campus updates yet','Post the first update.');
+  document.getElementById('feed-load-more').style.display = allFeedPosts.length > feedVisible ? 'inline-flex' : 'none';
+}
+
+window.loadMoreFeed = function() {
+  feedVisible += 8;
+  renderFeed();
+};
+
+window.postFeed = async function() {
+  if (!currentUser) { toast('Login to post on the campus feed.', 'info'); return; }
+  const text = document.getElementById('feed-text').value.trim();
+  if (!text || text.length > 200) { toast('Write 1 to 200 characters.', 'error'); return; }
+  try {
+    await addDoc(collection(db,'feed'), {
+      text,
+      category: document.getElementById('feed-category').value,
+      postedBy: currentUser.uid,
+      postedByName: currentUser.displayName || currentUser.email?.split('@')[0] || 'Student',
+      createdAt: serverTimestamp(),
+      likes: 0
+    });
+    document.getElementById('feed-text').value = '';
+    document.getElementById('feed-count').textContent = '0/200';
+    toast('Posted to campus feed.','success');
+    loadFeed();
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.likeFeed = async function(postId) {
+  if (!currentUser) { toast('Login to like campus updates.', 'info'); return; }
+  try {
+    const likeRef = doc(db,'feed',postId,'likes',currentUser.uid);
+    const existing = await getDoc(likeRef);
+    if (existing.exists()) { toast('You already liked this post.', 'info'); return; }
+    await setDoc(likeRef, { uid: currentUser.uid, createdAt: serverTimestamp() });
+    await updateDoc(doc(db,'feed',postId), { likes: increment(1) });
+    const post = allFeedPosts.find(p=>p.id===postId);
+    if (post) post.likes = Number(post.likes || 0) + 1;
+    renderFeed();
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+};
+loadFeed();
+
+let selectedPaymentMethod = 'mpesa';
+const paymentModal = document.getElementById('payment-modal');
+const paymentForm = document.getElementById('payment-form');
+
+document.querySelectorAll('.pay-now-btn').forEach(btn => {
+  btn.addEventListener('click', () => openPaymentModal({
+    packageType: btn.dataset.package || 'package',
+    description: btn.dataset.desc || 'Marketplace package',
+    amount: Number(btn.dataset.amount || 0)
+  }));
+});
+
+document.getElementById('payment-close')?.addEventListener('click', closePaymentModal);
+paymentModal?.addEventListener('click', e => {
+  if (e.target === paymentModal) closePaymentModal();
+});
+
+document.querySelectorAll('input[name="paymentMethod"]').forEach(input => {
+  input.addEventListener('change', () => {
+    selectedPaymentMethod = input.value;
+    document.querySelectorAll('.payment-method').forEach(label => label.classList.toggle('active', label.contains(input)));
+    document.querySelectorAll('[data-method-panel]').forEach(panel => {
+      panel.classList.toggle('hidden', panel.dataset.methodPanel !== selectedPaymentMethod);
+    });
+  });
+});
+
+paymentForm?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const payload = buildPaymentPayload();
+  if (!validatePayment(payload)) return;
+
+  const submit = document.getElementById('payment-submit');
+  submit.disabled = true;
+  submit.textContent = payload.method === 'mpesa' ? 'Processing M-Pesa...' : 'Processing Card...';
+
+  try {
+    let stored = false;
+    if (currentUser) {
+      try {
+        await addDoc(collection(db, 'payments'), payload);
+        await addDoc(collection(db, 'transactions'), payload);
+        stored = true;
+      } catch (firestoreError) {
+        console.info('Payment write:', payload, firestoreError);
+        window.lastSimulatedPayment = payload;
+      }
+    } else {
+      console.info('Payment write:', payload);
+      window.lastSimulatedPayment = payload;
+    }
+
+    toast(stored ? 'Payment recorded.' : 'Payment recorded locally. Firestore write logged in console.', 'success', 5000);
+    closePaymentModal();
+  } finally {
+    submit.disabled = false;
+    submit.textContent = 'Pay via M-Pesa';
+  }
+});
+
+function openPaymentModal({ packageType, description, amount }) {
+  document.getElementById('payment-package').value = packageType;
+  document.getElementById('payment-amount').value = amount;
+  document.getElementById('payment-desc').value = description;
+  document.getElementById('payment-title').textContent = description;
+  document.getElementById('payment-subtitle').textContent = amount > 0 ? 'Choose M-Pesa or card to complete this package.' : 'No payment needed. This records a free package intent.';
+  document.getElementById('payment-total').textContent = formatKES(amount);
+  paymentModal.classList.remove('hidden');
+  document.getElementById(amount > 0 ? 'pay-phone' : 'payment-submit')?.focus();
+}
+
+function closePaymentModal() {
+  paymentModal.classList.add('hidden');
+  paymentForm.reset();
+  selectedPaymentMethod = 'mpesa';
+  document.querySelector('input[name="paymentMethod"][value="mpesa"]').checked = true;
+  document.querySelectorAll('.payment-method').forEach(label => label.classList.toggle('active', label.querySelector('input')?.value === 'mpesa'));
+  document.querySelectorAll('[data-method-panel]').forEach(panel => panel.classList.toggle('hidden', panel.dataset.methodPanel !== 'mpesa'));
+}
+
+function buildPaymentPayload() {
+  const amount = Number(document.getElementById('payment-amount').value || 0);
+  const packageType = document.getElementById('payment-package').value;
+  const description = document.getElementById('payment-desc').value;
+  const ref = `MNUC-${Date.now()}`;
+  const payload = {
+    type: packageType,
+    description,
+    amount,
+    currency: 'KES',
+    method: amount === 0 ? 'free' : selectedPaymentMethod,
+    status: 'completed',
+    reference: ref,
+    userId: currentUser?.uid || 'guest',
+    userEmail: currentUser?.email || '',
+    createdAt: serverTimestamp()
+  };
+
+  if (payload.method === 'mpesa') payload.phone = document.getElementById('pay-phone').value.trim();
+  if (payload.method === 'card') {
+    payload.card = {
+      name: document.getElementById('card-name').value.trim(),
+      last4: document.getElementById('card-number').value.replace(/\D/g, '').slice(-4),
+      expiry: document.getElementById('card-expiry').value.trim()
+    };
+  }
+  return payload;
+}
+
+function validatePayment(payload) {
+  if (payload.amount === 0) return true;
+  if (payload.method === 'mpesa') {
+    const digits = (payload.phone || '').replace(/\D/g, '');
+    if (!(digits.length === 10 || digits.length === 12)) {
+      toast('Enter a valid M-Pesa phone number.', 'error');
+      return false;
+    }
+  }
+  if (payload.method === 'card') {
+    const cardNumber = document.getElementById('card-number').value.replace(/\D/g, '');
+    const expiry = document.getElementById('card-expiry').value.trim();
+    const cvc = document.getElementById('card-cvc').value.replace(/\D/g, '');
+    if (!document.getElementById('card-name').value.trim() || cardNumber.length < 12 || !/^\d{2}\/\d{2}$/.test(expiry) || cvc.length < 3) {
+      toast('Enter valid card details.', 'error');
+      return false;
+    }
+  }
+  return true;
+}
+</script>
+</body>
+</html>

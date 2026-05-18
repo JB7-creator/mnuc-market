@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Events Near MNUC Juja | MNUC Market</title>
+<meta name="description" content="Find parties, sports watch parties, food events, music nights and academic plans near Mama Ngina University College Juja.">
+<link rel="canonical" href="https://mnuc-marketplace.netlify.app/events.html">
+<meta property="og:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="twitter:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<!-- CODEX FIX: Adds canonical and share image metadata for events. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="theme-color" content="#1a1a2e">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260518-mojifix2">
+<!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
+<!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
+<!-- CODEX FIX: Bumped asset version after rendered mojibake cleanup. -->
+</head>
+<body>
+<nav class="navbar" id="navbar"></nav>
+
+<main class="container campus-board-page">
+  <section class="events-pulse-hero">
+    <div class="events-pulse-copy">
+      <div class="event-date-line" id="event-date-line">Today at MNUC Market</div>
+      <h1>What's moving around MNUC today?</h1>
+      <p>Food drops, match watch parties, pop-ups, gigs, study breaks and weekend plans before they disappear.</p>
+      <div class="events-hero-actions">
+        <button class="btn btn-primary btn-lg" onclick="openEventModal()">Post what's happening</button>
+        <a class="btn btn-secondary btn-lg" href="deals.html">See campus deals</a>
+      </div>
+      <div class="event-hook-strip">
+        <span class="hook-dot"></span>
+        <span id="daily-hook">Campus radar loading...</span>
+      </div>
+    </div>
+
+    <div class="events-spotlight">
+      <div class="events-spotlight-photo" aria-hidden="true"></div>
+      <div class="todays-move-card">
+        <div class="mini-label">Today's Move</div>
+        <h2 id="todays-move-title">Find a plan before evening class</h2>
+        <p id="todays-move-meta">Events, food, football and student hangouts near campus.</p>
+        <div class="todays-move-bottom">
+          <span class="badge badge-green" id="todays-move-price">FREE or student budget</span>
+          <a class="btn btn-wa btn-sm" id="todays-move-action" href="#events-grid">Check it out</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="events-quick-grid" aria-label="Quick campus event ideas">
+    <article class="event-quick-card">
+      <span>Under 100 bob</span>
+      <strong>Food, snacks and quick offers</strong>
+      <small>Perfect for broke-student evenings.</small>
+    </article>
+    <article class="event-quick-card">
+      <span>Match day</span>
+      <strong>Football watch parties</strong>
+      <small>EPL, UCL, school games and big finals.</small>
+    </article>
+    <article class="event-quick-card">
+      <span>Tonight</span>
+      <strong>After-class plans</strong>
+      <small>Music, games, open mic and chill spots.</small>
+    </article>
+    <article class="event-quick-card event-quick-cta" onclick="openEventModal()">
+      <span>Got a plan?</span>
+      <strong>Post it for free</strong>
+      <small>Promote for KES 100 when you need the crowd.</small>
+    </article>
+  </section>
+
+  <div class="board-tabs" id="event-tabs">
+    <button class="board-tab active" data-filter="all">All</button>
+    <button class="board-tab" data-filter="weekend">This Weekend</button>
+    <button class="board-tab" data-filter="Party">Parties</button>
+    <button class="board-tab" data-filter="Sports">Sports</button>
+    <button class="board-tab" data-filter="Food">Food</button>
+    <button class="board-tab" data-filter="free">Free Events</button>
+  </div>
+
+  <div class="events-section-head">
+    <div>
+      <div class="section-title">Happening Around Campus</div>
+      <p class="text-muted">Quick plans students can actually afford around MNUC and Juja.</p>
+    </div>
+    <span class="countdown-pill" id="weekend-countdown">Weekend loading...</span>
+  </div>
+
+  <div class="event-grid" id="events-grid">
+    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+  </div>
+
+  <section class="events-post-strip">
+    <div>
+      <h2>Got a deal, gig, match, sale or hangout?</h2>
+      <p>Post it for free. Promote it for KES 100 when you need more people to see it first.</p>
+    </div>
+    <button class="btn btn-primary" onclick="openEventModal()">Add your event</button>
+  </section>
+
+  <section class="section-sm" id="campus-feed-full">
+    <div class="section-title">Campus Updates</div>
+    <p style="color:var(--text2)">Use the homepage Campus Feed to post quick updates, lost items and event announcements.</p>
+  </section>
+</main>
+
+<div class="modal-overlay hidden" id="event-modal">
+  <div class="modal payment-modal">
+    <div class="modal-header">
+      <div class="modal-title">Post Event</div>
+      <button class="modal-close" onclick="closeEventModal()">x</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <input class="form-input" id="event-title" placeholder="Event title">
+      <div class="form-grid">
+        <select class="form-select" id="event-category"><option>Party</option><option>Sports</option><option>Music</option><option>Food</option><option>Academic</option><option>Other</option></select>
+        <input class="form-input" id="event-venue" placeholder="Venue">
+      </div>
+      <div class="form-grid">
+        <input type="date" class="form-input" id="event-date">
+        <input type="time" class="form-input" id="event-time">
+      </div>
+      <textarea class="form-textarea" id="event-description" rows="4" placeholder="Description"></textarea>
+      <div class="form-grid">
+        <input class="form-input" id="event-whatsapp" placeholder="WhatsApp 0712345678">
+        <input type="number" class="form-input" id="event-price" placeholder="Ticket price, 0 for free" min="0">
+      </div>
+      <input type="file" class="form-input" id="event-image" accept="image/*">
+      <button class="btn btn-primary btn-full" onclick="submitEvent()">Post Event</button>
+      <div class="hidden" id="event-promote-box">
+        <p style="color:var(--text2);margin:10px 0">Your event is live! Want to promote it for KES 100 to appear at the top?</p>
+        <input class="form-input" id="event-promo-phone" placeholder="M-Pesa phone">
+        <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="promoteLastEvent()">Promote via M-Pesa</button>
+        <a class="btn btn-wa btn-full" style="margin-top:8px" target="_blank" href="https://whatsapp.com/channel/0029VbCZJsl3AzNNgRpd7u31">Share to Channel</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer" id="footer"></footer>
+<div id="toast-container"></div>
+<script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
+<script src="js/app.js?v=20260518-mojifix2" defer></script>
+<script type="module" defer>
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, query, where, limit, getDocs, addDoc, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let currentUser = null;
+let allEvents = [];
+let activeFilter = 'all';
+let lastEventId = '';
+const dailyHooks = [
+  'Today question: where is the best 100 bob meal near campus?',
+  'Flash check: any hostel movie nights or game nights tonight?',
+  'Campus radar: who is selling snacks after 7PM?',
+  'Weekend watch: post the football venue before seats fill.',
+  'Small event? Still post it. Someone is looking for it.'
+];
+
+window.doLogout = async () => { await auth.signOut(); window.location.reload(); };
+onAuthStateChanged(auth, user => { currentUser = user; renderNavbar(user); renderFooter(); });
+
+function eventEmoji(cat) {
+  return { Party:'&#127881;', Sports:'&#9917;', Music:'&#127925;', Food:'&#127831;', Academic:'&#128218;', Other:'&#128204;' }[cat] || '&#128204;';
+}
+
+function eventClass(cat) {
+  return String(cat || 'Other').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
+function updatePulseHeader() {
+  const now = new Date();
+  const dateLine = now.toLocaleDateString('en-KE', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('event-date-line').textContent = `Today, ${dateLine}`;
+  const hookIndex = Math.floor(now.getTime() / 86400000) % dailyHooks.length;
+  document.getElementById('daily-hook').textContent = dailyHooks[hookIndex];
+}
+
+function formatEventMoment(value, time) {
+  const d = new Date(toMillis(value));
+  const now = new Date();
+  const tomorrow = new Date(now);
+  tomorrow.setDate(now.getDate() + 1);
+  const sameDay = d.toDateString() === now.toDateString();
+  const nextDay = d.toDateString() === tomorrow.toDateString();
+  const day = sameDay ? 'Today' : nextDay ? 'Tomorrow' : d.toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short' });
+  return `${day}${time ? `, ${time}` : ''}`;
+}
+
+function updateTodaysMove(events) {
+  const cardEvent = events.find(e => e.promoted) || events[0];
+  const title = document.getElementById('todays-move-title');
+  const meta = document.getElementById('todays-move-meta');
+  const price = document.getElementById('todays-move-price');
+  const action = document.getElementById('todays-move-action');
+  if (!cardEvent) {
+    title.textContent = 'Start the campus plan board';
+    meta.textContent = 'Post food drops, match venues, parties, pop-ups or study breaks around MNUC.';
+    price.textContent = 'Post free';
+    action.textContent = 'Post now';
+    action.href = 'javascript:openEventModal()';
+    return;
+  }
+  title.textContent = cardEvent.title || 'Campus plan';
+  meta.textContent = `${formatEventMoment(cardEvent.date, cardEvent.time)} at ${cardEvent.venue || 'MNUC area'}`;
+  price.textContent = Number(cardEvent.price || 0) === 0 ? 'FREE' : formatKES(cardEvent.price);
+  action.textContent = cardEvent.contactWhatsApp ? 'WhatsApp' : 'View below';
+  action.href = cardEvent.contactWhatsApp ? `https://wa.me/${formatWhatsAppPhone(cardEvent.contactWhatsApp)}` : '#events-grid';
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const friday = new Date(now);
+  const add = (5 - now.getDay() + 7) % 7;
+  friday.setDate(now.getDate() + add);
+  friday.setHours(17,0,0,0);
+  if (friday < now) friday.setDate(friday.getDate() + 7);
+  const diff = friday - now;
+  const d = Math.floor(diff/86400000);
+  const h = Math.floor(diff%86400000/3600000);
+  const m = Math.floor(diff%3600000/60000);
+  document.getElementById('weekend-countdown').textContent = `Weekend starts in ${d}d ${h}h ${m}m`;
+}
+setInterval(updateCountdown, 60000); updateCountdown(); updatePulseHeader();
+
+document.querySelectorAll('#event-tabs .board-tab').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#event-tabs .board-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.filter;
+  renderEvents();
+}));
+
+async function loadEvents() {
+  const snap = await getDocs(query(collection(db,'events'), where('status','==','active'), limit(20)));
+  allEvents = snap.docs.map(d=>({id:d.id,...d.data()})).filter(e=>toMillis(e.date) >= Date.now());
+  const sortedEvents = [...allEvents].sort((a,b)=>(b.promoted?1:0)-(a.promoted?1:0) || toMillis(a.date)-toMillis(b.date));
+  updateTodaysMove(sortedEvents);
+  renderEvents();
+}
+
+function isThisWeekend(dateValue) {
+  const d = new Date(toMillis(dateValue));
+  return [5,6,0].includes(d.getDay());
+}
+
+function renderEvents() {
+  const grid = document.getElementById('events-grid');
+  let events = allEvents.filter(e => {
+    if (activeFilter === 'all') return true;
+    if (activeFilter === 'weekend') return isThisWeekend(e.date);
+    if (activeFilter === 'free') return Number(e.price||0) === 0;
+    return e.category === activeFilter;
+  }).sort((a,b)=>(b.promoted?1:0)-(a.promoted?1:0) || toMillis(a.date)-toMillis(b.date));
+  if (!events.length) {
+    grid.innerHTML = emptyState('🎉','No events this weekend','Know something happening? Post it!','<button class="btn btn-primary mt-2" onclick="openEventModal()">Post an Event</button>');
+    return;
+  }
+  grid.innerHTML = events.map(e=>`
+    <div class="event-card ${e.promoted?'hot':''}">
+      ${e.imageUrl ? `<img class="event-img" src="${escapeHTML(e.imageUrl)}" alt="${escapeHTML(e.title)}" loading="lazy">` : `<div class="event-img event-img-fallback event-fallback-${eventClass(e.category)}"><span>${eventEmoji(e.category)}</span></div>`}
+      <div class="event-body">
+        <div style="display:flex;justify-content:space-between;gap:8px"><span class="badge badge-blue">${escapeHTML(e.category)}</span>${e.promoted?'<span class="badge badge-amber">HOT</span>':''}</div>
+        <h3 style="font-family:var(--ff-head)">${escapeHTML(e.title)}</h3>
+        <p style="color:var(--text2)">${escapeHTML(e.venue || 'MNUC area')} &middot; ${formatEventMoment(e.date, e.time)}</p>
+        <p style="color:var(--text2)">${escapeHTML(e.description || '')}</p>
+        <p class="event-social-proof">${Number(e.price||0) === 0 ? 'Free plan' : 'Student budget'} &middot; Share before it fills</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <span class="badge ${Number(e.price||0)===0?'badge-green':'badge-amber'}">${Number(e.price||0)===0?'FREE':formatKES(e.price)}</span>
+          ${Number(e.price||0)>0 ? `<button class="btn btn-primary btn-sm" onclick="buyEventTicket('${e.id}', ${Number(e.price||0)})">Buy Ticket</button>` : (e.contactWhatsApp?`<a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${formatWhatsAppPhone(e.contactWhatsApp)}">WhatsApp</a>`:'')}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+window.openEventModal = function() {
+  if (!currentUser) { toast('Login to post an event.', 'info'); window.location.href='login.html'; return; }
+  document.getElementById('event-modal').classList.remove('hidden');
+};
+window.closeEventModal = function() { document.getElementById('event-modal').classList.add('hidden'); };
+
+window.submitEvent = async function() {
+  if (!currentUser) return;
+  const title = document.getElementById('event-title').value.trim();
+  const date = document.getElementById('event-date').value;
+  const file = document.getElementById('event-image').files[0];
+  if (!title || !date) { toast('Title and date are required.', 'error'); return; }
+  try {
+    let imageUrl = '';
+    if (file) imageUrl = await uploadToCloudinary(file) || '';
+    const ref = await addDoc(collection(db,'events'), {
+      title,
+      description: document.getElementById('event-description').value.trim(),
+      category: document.getElementById('event-category').value,
+      venue: document.getElementById('event-venue').value.trim(),
+      date: new Date(`${date}T${document.getElementById('event-time').value || '18:00'}`),
+      time: document.getElementById('event-time').value,
+      price: Number(document.getElementById('event-price').value || 0),
+      imageUrl,
+      postedBy: currentUser.uid,
+      postedByName: currentUser.displayName || currentUser.email,
+      contactWhatsApp: document.getElementById('event-whatsapp').value.trim(),
+      promoted: false,
+      status: 'active',
+      createdAt: serverTimestamp()
+    });
+    lastEventId = ref.id;
+    document.getElementById('event-promote-box').classList.remove('hidden');
+    toast('Your event is live!', 'success');
+    loadEvents();
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.promoteLastEvent = async function() {
+  if (!lastEventId || !currentUser) return;
+  try {
+    await addDoc(collection(db,'transactions'), { type:'event_promo', amount:100, userId:currentUser.uid, eventId:lastEventId, createdAt:serverTimestamp(), status:'simulated' });
+    await updateDoc(doc(db,'events',lastEventId), { promoted:true });
+    toast('Event promoted.', 'success');
+    closeEventModal();
+    loadEvents();
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+};
+
+window.buyEventTicket = async function(eventId, price) {
+  if (!currentUser) { toast('Login to buy an event ticket.', 'info'); window.location.href='login.html'; return; }
+  const phone = prompt('M-Pesa phone for ticket payment');
+  if (!phone) return;
+  try {
+    const res = await fetch('/.netlify/functions/mpesa-stk-push', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ phone, amount: price, listingId: eventId, paymentType: 'event_ticket', userId: currentUser.uid })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Ticket STK failed.');
+    const ticketId = `MNUC-${eventId.slice(0,4).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
+    await addDoc(collection(db,'tickets'), { eventId, userId:currentUser.uid, ticketId, amount:price, platformCommission: price * 0.10, status:'pending_payment', checkoutRequestId:data.checkoutRequestId || null, createdAt:serverTimestamp() });
+    toast(`Ticket ${ticketId} created. Complete payment on your phone.`, 'success');
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+};
+// CODEX FIX: Adds paid M-Pesa event ticket creation with 10% commission tracking.
+
+loadEvents();
+</script>
+</body>
+</html>

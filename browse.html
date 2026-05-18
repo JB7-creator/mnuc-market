@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Browse Listings - Beddings, Electronics, Accommodation & More | MNUC Market</title>
+<meta name="description" content="Browse student listings near Mama Ngina University College Juja, including beddings, accommodation, electronics, fashion, food, books and local campus services.">
+<meta name="keywords" content="MNUC Market, Mama Ngina University College marketplace, campus buy sell Juja, student marketplace Kenya, MNUC Juja, fresher essentials Juja, student accommodation Juja">
+<meta name="robots" content="index, follow">
+<meta name="author" content="JBEE Creations">
+<link rel="canonical" href="https://mnuc-marketplace.netlify.app/browse.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MNUC Market">
+<meta property="og:title" content="Browse Listings - Beddings, Electronics, Accommodation & More | MNUC Market">
+<meta property="og:description" content="Browse student listings near Mama Ngina University College Juja, including beddings, accommodation, electronics, fashion, food, books and local campus services.">
+<meta property="og:url" content="https://mnuc-marketplace.netlify.app/browse.html">
+<meta property="og:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta property="og:locale" content="en_KE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Browse Listings - Beddings, Electronics, Accommodation & More | MNUC Market">
+<meta name="twitter:description" content="Browse student listings near Mama Ngina University College Juja, including beddings, accommodation, electronics, fashion, food, books and local campus services.">
+<meta name="twitter:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="geo.region" content="KE-110">
+<meta name="geo.placename" content="Juja, Kiambu County, Kenya">
+<meta name="geo.position" content="-1.0982;37.0146">
+<meta name="ICBM" content="-1.0982, 37.0146">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="theme-color" content="#1a1a2e">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260518-browsepremium">
+<!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
+<!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
+<!-- CODEX FIX: Repaired mojibake in rendered text. -->
+<!-- CODEX FIX: Bumped asset version after rendered mojibake cleanup. -->
+<!-- CODEX FIX: Bumped browse assets after professional visual polish. -->
+<!-- CODEX FIX: Moves Browse-only inline styling into scoped stylesheet rules. -->
+</head>
+<body class="browse-page">
+<nav class="navbar" id="navbar"></nav>
+
+<div class="browse-page-shell">
+  <!-- CODEX FIX: Upgrades Browse hero composition without changing listing data logic. -->
+  <section class="browse-hero" aria-labelledby="browse-page-title">
+    <div class="browse-hero-copy">
+      <span class="browse-kicker">MNUC Market</span>
+      <h1 id="browse-page-title">Browse campus listings</h1>
+      <p>Find student essentials, rooms, services, notes and trusted local offers around Juja.</p>
+      <div class="browse-hero-actions">
+        <a href="post.html" class="btn btn-primary">Post a Listing</a>
+        <a href="#listings-grid" class="btn btn-ghost">View Listings</a>
+      </div>
+    </div>
+    <div class="browse-hero-panel" aria-hidden="true">
+      <div class="browse-hero-panel-top">
+        <span>Popular searches</span>
+        <strong>Live campus market</strong>
+      </div>
+      <div class="browse-hero-chips">
+        <span>Rooms</span>
+        <span>Beddings</span>
+        <span>Electronics</span>
+        <span>Study notes</span>
+      </div>
+      <div class="browse-hero-mini">
+        <div><strong>Quick filters</strong><span>Category, condition, price</span></div>
+        <div><strong>Seller cards</strong><span>Photos, badges, stock</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="browse-layout" id="browse-layout">
+    <aside class="filter-sidebar" id="filter-sidebar">
+      <!-- CODEX FIX: Adds premium Browse filter header and scoped class hooks. -->
+      <div class="browse-filter-head">
+        <div class="filter-title">Refine listings</div>
+        <p>Shape the campus marketplace around what you need today.</p>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Category</span>
+        <div id="cat-filters"></div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Condition</span>
+        <div id="cond-filters"></div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Price Range (KES)</span>
+        <div class="browse-price-row">
+          <input type="number" class="form-input browse-price-input" id="min-price" placeholder="Min">
+          <input type="number" class="form-input browse-price-input" id="max-price" placeholder="Max">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="applyFilters()">Apply Filters</button>
+      <button class="btn btn-ghost btn-full mt-1" onclick="clearFilters()">Clear All</button>
+    </aside>
+
+    <main class="browse-results" aria-label="Browse listings">
+      <div class="browse-top">
+        <div>
+          <h2 id="browse-heading">All Listings</h2>
+          <div class="results-count" id="results-count"></div>
+        </div>
+        <div class="browse-toolbar">
+          <button class="btn btn-ghost btn-sm mobile-filter-btn" onclick="toggleMobileFilter()">Filter</button>
+          <select class="form-select browse-sort-select" id="sort-select" onchange="applyFilters()" aria-label="Sort listings">
+            <option value="createdAt_desc">Newest First</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="active-filters" id="active-filters"></div>
+
+      <div class="listings-grid" id="listings-grid"></div>
+      <div class="browse-load-more">
+        <button class="btn btn-secondary" id="load-more-btn" style="display:none" onclick="loadMore()">Load More</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer class="footer" id="footer"></footer>
+<div id="toast-container"></div>
+<script src="js/firebase-config.js?v=20260518-browsepremium" defer></script>
+<script src="js/app.js?v=20260518-browsepremium" defer></script>
+<script type="module" defer>
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, query, where, orderBy, limit, startAfter, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app  = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+const PAGE = 20;
+let allListings = [];
+let lastVisible = null;
+let hasMoreListings = true;
+let partnerAds = [];
+const INDEX_MISSING_RE = /requires an index|failed-precondition/i;
+// CODEX FIX: Detects missing Firestore index errors so Browse can fall back instead of breaking.
+
+window.doLogout = async () => { await getAuth(app).signOut(); window.location.reload(); };
+onAuthStateChanged(auth, u => { renderNavbar(u); renderFooter(); });
+
+const catFilters = document.getElementById('cat-filters');
+catFilters.innerHTML = CATEGORIES.map(c => `
+  <label class="filter-check category-filter-card" style="--cat-bg:url('${DEFAULT_LISTING_IMAGES[c.id]?.[0] || DEFAULT_LISTING_IMAGES.other[0]}')"><input type="checkbox" name="cat" value="${c.id}"> ${c.icon} ${c.name}</label>`).join('');
+// CODEX FIX: Gives browse category filters visual image backgrounds from category fallback photos.
+
+const condFilters = document.getElementById('cond-filters');
+condFilters.innerHTML = CONDITION_OPTIONS.filter(c => c !== 'For Parts').map(c => `
+  <label class="filter-check"><input type="checkbox" name="cond" value="${c}"> ${c}</label>`).join('');
+
+const params = new URLSearchParams(window.location.search);
+const initCat = params.get('cat');
+const initQ = params.get('q');
+const fresher = params.get('fresher');
+
+if (initCat) {
+  const cb = document.querySelector(`input[name=cat][value="${initCat}"]`);
+  if (cb) cb.checked = true;
+}
+if (initQ) {
+  document.getElementById('browse-heading').textContent = `Results for "${initQ}"`;
+}
+if (fresher) {
+  CATEGORIES.filter(c=>c.fresher).forEach(c => {
+    const cb = document.querySelector(`input[name=cat][value="${c.id}"]`);
+    if (cb) cb.checked = true;
+  });
+  document.getElementById('browse-heading').textContent = 'Fresher Season Picks';
+}
+
+window.applyFilters = function() {
+  lastVisible = null;
+  hasMoreListings = true;
+  allListings = [];
+  loadListings(false);
+};
+
+window.clearFilters = function() {
+  document.querySelectorAll('input[name=cat],input[name=cond]').forEach(cb=>cb.checked=false);
+  document.getElementById('min-price').value='';
+  document.getElementById('max-price').value='';
+  document.getElementById('active-filters').innerHTML='';
+  lastVisible = null;
+  hasMoreListings = true;
+  allListings = [];
+  loadListings(false);
+};
+
+window.loadMore = function() {
+  loadListings(true);
+};
+
+window.toggleMobileFilter = function() {
+  document.getElementById('filter-sidebar').classList.toggle('hidden');
+};
+
+async function fetchActiveListings(append=false) {
+  try {
+    let q = query(collection(db,'listings'), where('status','==','active'), orderBy('createdAt','desc'), limit(PAGE));
+    if (append && lastVisible) {
+      q = query(collection(db,'listings'), where('status','==','active'), orderBy('createdAt','desc'), startAfter(lastVisible), limit(PAGE));
+    }
+    const snap = await getDocs(q);
+    lastVisible = snap.docs[snap.docs.length - 1] || lastVisible;
+    hasMoreListings = snap.docs.length === PAGE;
+    const rows = snap.docs.map(d => normalizeListingSellerFields({id:d.id,...d.data()}));
+    allListings = append ? [...allListings, ...rows] : rows;
+  } catch (err) {
+    if (!INDEX_MISSING_RE.test(`${err?.code || ''} ${err?.message || ''}`)) throw err;
+    console.warn('Firestore listing index is missing; using temporary client-side sort fallback.', err);
+    const fallbackLimit = append ? allListings.length + PAGE : PAGE * 3;
+    const fallbackQuery = query(collection(db,'listings'), where('status','==','active'), limit(fallbackLimit));
+    const snap = await getDocs(fallbackQuery);
+    lastVisible = null;
+    hasMoreListings = false;
+    const rows = snap.docs.map(d => normalizeListingSellerFields({id:d.id,...d.data()}));
+    allListings = append ? [...allListings, ...rows.filter(row => !allListings.some(existing => existing.id === row.id))] : rows;
+  }
+}
+// CODEX FIX: Falls back to an un-ordered active-listings query while the required Firestore index is missing or building.
+
+function selectedFilters() {
+  return {
+    cats: [...document.querySelectorAll('input[name=cat]:checked')].map(x=>x.value),
+    conds: [...document.querySelectorAll('input[name=cond]:checked')].map(x=>x.value),
+    minP: parseInt(document.getElementById('min-price').value)||0,
+    maxP: parseInt(document.getElementById('max-price').value)||0,
+    sortValue: document.getElementById('sort-select').value
+  };
+}
+
+function updateActiveFilterTags(cats, conds) {
+  const af = document.getElementById('active-filters');
+  af.innerHTML = '';
+  cats.forEach(c => {
+    const cat = getCat(c);
+    af.innerHTML += `<div class="filter-tag" onclick="removeCat('${c}')">${cat.icon} ${cat.name} x</div>`;
+  });
+  conds.forEach(co => {
+    af.innerHTML += `<div class="filter-tag" onclick="removeCond('${co}')">${co} x</div>`;
+  });
+}
+
+function filterAndSortListings() {
+  const { cats, conds, minP, maxP, sortValue } = selectedFilters();
+  updateActiveFilterTags(cats, conds);
+
+  const filtered = allListings.filter(l => {
+    if (cats.length && !cats.includes(l.category)) return false;
+    if (conds.length && !conds.includes(l.condition)) return false;
+    if (minP > 0 && Number(l.price || 0) < minP) return false;
+    if (maxP > 0 && Number(l.price || 0) > maxP) return false;
+    if (initQ) {
+      const q2 = initQ.toLowerCase();
+      const haystack = `${l.title || ''} ${l.description || ''} ${l.sellerName || ''} ${l.sku || ''}`.toLowerCase();
+      if (!haystack.includes(q2)) return false;
+    }
+    if (l.promoted && l.promotedUntil && !isFutureTimestamp(l.promotedUntil)) return false;
+    return true;
+  });
+
+  filtered.sort((a,b) => {
+    const rankDiff = marketplaceRank(b) - marketplaceRank(a);
+    if (rankDiff) return rankDiff;
+    if (sortValue === 'price_asc') return Number(a.price || 0) - Number(b.price || 0);
+    if (sortValue === 'price_desc') return Number(b.price || 0) - Number(a.price || 0);
+    const aTime = a.createdAt?.toMillis?.() || a.createdAt || 0;
+    const bTime = b.createdAt?.toMillis?.() || b.createdAt || 0;
+    return Number(bTime) - Number(aTime);
+  });
+
+  return filtered;
+}
+
+async function loadListings(append=false) {
+  const grid = document.getElementById('listings-grid');
+  if (!append) {
+    grid.innerHTML = Array.from({length:6}).map(()=>`<div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line short"></div><div class="skeleton-line"></div><div class="skeleton-line price"></div></div></div>`).join('');
+  }
+
+  try {
+    await fetchActiveListings(append);
+    const filtered = filterAndSortListings();
+
+    if (!filtered.length) {
+      grid.innerHTML = emptyState('🛒','No listings here yet','Be the first to post something!','<a href="post.html" class="btn btn-primary mt-2">Post a Listing</a>');
+      document.getElementById('results-count').textContent = '0 results';
+      document.getElementById('load-more-btn').style.display='none';
+      return;
+    }
+
+    grid.innerHTML = injectPartnerBanners(filtered.map(l => listingCardHTML(l)));
+    document.getElementById('results-count').textContent = `${filtered.length} listing${filtered.length!==1?'s':''}`;
+    const btn = document.getElementById('load-more-btn');
+    btn.textContent = 'Load More Listings';
+    btn.style.display = hasMoreListings ? 'inline-flex' : 'none';
+  } catch(e) {
+    grid.innerHTML = `<div class="browse-error-card"><strong>Listings could not load</strong><span>${escapeHTML(e.message)}</span><button class="btn btn-secondary btn-sm" onclick="loadListings(false)">Try Again</button></div>`;
+    document.getElementById('results-count').textContent = 'Could not load listings';
+  }
+}
+// CODEX FIX: Replaces raw Firestore error text with a polished retry state.
+
+async function loadPartnerAds() {
+  try {
+    const snap = await getDocs(query(collection(db,'partners'), where('active','==',true), limit(12)));
+    partnerAds = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+  } catch(e) {
+    partnerAds = [];
+  }
+}
+
+function partnerBannerHTML(partner) {
+  return `<a class="partner-banner-card" href="${escapeHTML(partner.affiliateLink || '#')}" target="_blank" rel="noreferrer">
+    ${partner.bannerUrl ? `<img src="${escapeHTML(cloudinaryFetchUrl(partner.bannerUrl, 900))}" alt="${escapeHTML(partner.name || 'Partner')}" loading="lazy">` : ''}
+    <div><strong>${escapeHTML(partner.name || 'Campus partner')}</strong><span>${escapeHTML(partner.category || 'Partner offer')}</span></div>
+  </a>`;
+}
+
+function injectPartnerBanners(cards) {
+  if (!partnerAds.length) return cards.join('');
+  const out = [];
+  cards.forEach((card, index) => {
+    out.push(card);
+    if ((index + 1) % 6 === 0) out.push(partnerBannerHTML(partnerAds[(index / 6) % partnerAds.length | 0]));
+  });
+  return out.join('');
+}
+// CODEX FIX: Injects active partner banners after every sixth browse listing.
+
+window.removeCat = function(val) {
+  const cb=document.querySelector(`input[name=cat][value="${val}"]`);
+  if(cb) cb.checked=false;
+  applyFilters();
+};
+
+window.removeCond = function(val) {
+  const cb=document.querySelector(`input[name=cond][value="${val}"]`);
+  if(cb) cb.checked=false;
+  applyFilters();
+};
+
+await loadPartnerAds();
+loadListings(false);
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+# MNUC Market — Netlify Configuration
+# Push this folder to GitHub → connect repo in Netlify → auto-deploys on every push
+
+[build]
+  publish   = "."
+  functions = "netlify/functions"
+  command   = "npm run build"
+
+[functions]
+  node_bundler           = "esbuild"
+  external_node_modules  = ["firebase-admin", "stripe", "node-fetch"]
+
+# ─── Pretty URLs (no .html needed) ────────────────────────────────────────────
+[[redirects]]
+  from = "/events"    ; to = "/events.html"    ; status = 200
+[[redirects]]
+  from = "/deals"     ; to = "/deals.html"     ; status = 200
+[[redirects]]
+  from = "/browse"    ; to = "/browse.html"    ; status = 200
+[[redirects]]
+  from = "/listing"   ; to = "/listing.html"   ; status = 200
+[[redirects]]
+  from = "/post"      ; to = "/post.html"      ; status = 200
+[[redirects]]
+  from = "/login"     ; to = "/login.html"     ; status = 200
+[[redirects]]
+  from = "/signup"    ; to = "/signup.html"    ; status = 200
+[[redirects]]
+  from = "/dashboard" ; to = "/dashboard.html" ; status = 200
+[[redirects]]
+  from = "/admin"     ; to = "/admin.html"     ; status = 200
+[[redirects]]
+  from = "/directory" ; to = "/directory.html" ; status = 200
+
+# Firebase Auth magic link handler — must proxy to Firebase
+[[redirects]]
+  from   = "/__/auth/*"
+  to     = "https://mnuc-market.firebaseapp.com/__/auth/:splat"
+  status = 200
+  force  = true
+[[redirects]]
+  from   = "/__/firebase/*"
+  to     = "https://mnuc-market.firebaseapp.com/__/firebase/:splat"
+  status = 200
+  force  = true
+
+# 404 catch-all
+[[redirects]]
+  from = "/*" ; to = "/404.html" ; status = 404
+
+# ─── Security Headers ─────────────────────────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options        = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy        = "strict-origin-when-cross-origin"
+    Permissions-Policy     = "camera=(), microphone=(), geolocation=(self)"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/*.{png,jpg,jpeg,webp,gif,svg,ico}"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

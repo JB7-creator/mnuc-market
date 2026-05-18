@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Business Directory | MNUC Market</title>
+<meta name="description" content="Verified local businesses near Mama Ngina University College: salons, cyber cafes, printers, chemists, hostels and M-Pesa agents.">
+<link rel="canonical" href="https://mnuc-marketplace.netlify.app/directory.html">
+<meta property="og:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="twitter:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260518-mojifix2">
+<!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
+<!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
+<!-- CODEX FIX: Bumped asset version after rendered mojibake cleanup. -->
+</head>
+<body>
+<nav class="navbar" id="navbar"></nav>
+<main class="container" style="padding-top:36px;padding-bottom:72px">
+  <div class="admin-header">
+    <div>
+      <h1 class="admin-title">Campus Business Directory</h1>
+      <p class="text-muted">Verified services around MNUC and Juja.</p>
+    </div>
+    <a class="btn btn-primary" href="mailto:info@jbeecreations.co.ke?subject=List%20my%20business%20on%20MNUC%20Market">List Business - KES 200/month</a>
+  </div>
+  <div class="listings-grid" id="business-directory"><div class="loading-screen"><div class="loader"></div></div></div>
+</main>
+<footer class="footer" id="footer"></footer>
+<div id="toast-container"></div>
+<script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
+<script src="js/app.js?v=20260518-mojifix2" defer></script>
+<script type="module" defer>
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+window.doLogout = async () => { await auth.signOut(); window.location.reload(); };
+onAuthStateChanged(auth, u => { renderNavbar(u); renderFooter(); });
+
+async function loadDirectory() {
+  const el = document.getElementById('business-directory');
+  try {
+    const snap = await getDocs(query(collection(db,'businesses'), where('active','==',true), limit(50)));
+    const rows = snap.docs.map(d=>({id:d.id,...d.data()}));
+    if (!rows.length) {
+      el.innerHTML = emptyState('🏪','No verified businesses yet','Admin-added salons, cyber cafes, printers, chemists, hostels and M-Pesa agents will appear here.');
+      return;
+    }
+    el.innerHTML = rows.map(b => `<article class="listing-card" style="cursor:auto">
+      ${b.imageUrl ? `<img class="listing-img" src="${escapeHTML(cloudinaryFetchUrl(b.imageUrl, 400))}" alt="${escapeHTML(b.name)}" loading="lazy">` : `<div class="listing-img-placeholder">🏪</div>`}
+      <div class="listing-body">
+        <div class="listing-cat">${escapeHTML(b.category || 'Local service')}</div>
+        <div class="listing-title">${escapeHTML(b.name || 'Campus business')}</div>
+        <p class="text-muted text-sm">${escapeHTML(b.services || b.description || '')}</p>
+        <p class="text-muted text-sm">${escapeHTML(b.location || 'Near MNUC')}</p>
+        ${b.whatsapp ? `<a class="btn btn-wa btn-full mt-1" href="https://wa.me/${formatWhatsAppPhone(b.whatsapp)}" target="_blank">WhatsApp</a>` : ''}
+      </div>
+    </article>`).join('');
+  } catch(e) {
+    el.innerHTML = `<p style="color:var(--red);padding:20px">${escapeHTML(e.message)}</p>`;
+  }
+}
+loadDirectory();
+// CODEX FIX: Adds paid campus business directory backed by Firestore businesses.
+</script>
+</body>
+</html>

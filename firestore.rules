@@ -1,0 +1,182 @@
+// ACTION REQUIRED: Go to Firebase Console -> Firestore -> your users collection
+// Find your admin account document and manually add the field: role: "admin"
+// Without this, admin panel writes (deals, banners, match days) will be blocked.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isLoggedIn() { return request.auth != null; }
+    function isOwner(uid) { return isLoggedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return isLoggedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    function hasAdminUserFields() {
+      return request.resource.data.keys().hasAny([
+        'role', 'verified', 'verificationStatus', 'premium', 'premiumUntil',
+        'banned', 'averageRating', 'reviewCount'
+      ]);
+    }
+    function changesAdminUserFields() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        'role', 'verified', 'verificationStatus', 'premium', 'premiumUntil',
+        'banned', 'averageRating', 'reviewCount'
+      ]);
+    }
+
+    // Users
+    match /users/{userId} {
+      allow read: if isLoggedIn();
+      allow create: if isOwner(userId) && !hasAdminUserFields();
+      allow update: if isAdmin() || (isOwner(userId) && !changesAdminUserFields());
+      allow delete: if isAdmin();
+    }
+
+    // Listings
+    match /listings/{listingId} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        isLoggedIn()
+        && request.resource.data.sellerId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.price is number
+        && request.resource.data.price >= 0
+        && request.resource.data.status == 'pending'
+      );
+      // CODEX FIX: Forces user-created listings into pending review while preserving admin catalog writes.
+      allow update: if isLoggedIn()
+        && (resource.data.sellerId == request.auth.uid || isAdmin());
+      allow delete: if isLoggedIn()
+        && (resource.data.sellerId == request.auth.uid || isAdmin());
+    }
+
+    match /products/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /rentals/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /services/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /businesses/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /partners/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /payouts/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /bookings/{docId} {
+      allow read: if isLoggedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isLoggedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+    // CODEX FIX: Adds rules for partner ads, seller payouts, and accommodation booking deposits.
+
+    match /categories/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /vendors/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Transactions
+    match /transactions/{txId} {
+      allow read: if isLoggedIn() &&
+        (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isLoggedIn()
+        && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Reviews
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isLoggedIn()
+        && request.resource.data.reviewerId == request.auth.uid
+        && request.resource.data.reviewerId != request.resource.data.sellerId;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Reports
+    match /reports/{reportId} {
+      allow read: if isAdmin();
+      allow create: if isLoggedIn()
+        && request.resource.data.reportedBy == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Events
+    match /events/{eventId} {
+      allow read: if true;
+      allow create: if isLoggedIn()
+        && request.resource.data.postedBy == request.auth.uid;
+      allow update: if isLoggedIn()
+        && (resource.data.postedBy == request.auth.uid || isAdmin());
+      allow delete: if isLoggedIn()
+        && (resource.data.postedBy == request.auth.uid || isAdmin());
+    }
+
+    match /tickets/{ticketId} {
+      allow read: if isLoggedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isLoggedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+    // CODEX FIX: Allows authenticated users to create paid event tickets while admin manages them.
+
+    // Deals (admin only write)
+    match /deals/{dealId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Banners (admin only write)
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Match Days (admin only write)
+    match /match_days/{matchId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Feed
+    match /feed/{postId} {
+      allow read: if true;
+      allow create: if isLoggedIn()
+        && request.resource.data.postedBy == request.auth.uid;
+      allow update: if isLoggedIn()
+        && (resource.data.postedBy == request.auth.uid || isAdmin()
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']));
+      allow delete: if isAdmin();
+    }
+
+    // Feed Likes (subcollection)
+    match /feed/{postId}/likes/{userId} {
+      allow read: if true;
+      allow write: if isLoggedIn() && isOwner(userId);
+    }
+  }
+}

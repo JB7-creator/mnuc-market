@@ -1,0 +1,1229 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel - MNUC Market</title>
+<meta name="description" content="Admin tools for MNUC Market, the student marketplace around Mama Ngina University College Juja.">
+<meta name="keywords" content="MNUC Market, Mama Ngina University College marketplace, campus buy sell Juja, student marketplace Kenya, MNUC Juja, fresher essentials Juja, student accommodation Juja">
+<meta name="robots" content="index, follow">
+<meta name="author" content="JBEE Creations">
+<link rel="canonical" href="https://mnuc-marketplace.netlify.app/admin.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MNUC Market">
+<meta property="og:title" content="Admin Panel - MNUC Market">
+<meta property="og:description" content="Admin tools for MNUC Market, the student marketplace around Mama Ngina University College Juja.">
+<meta property="og:url" content="https://mnuc-marketplace.netlify.app/admin.html">
+<meta property="og:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta property="og:locale" content="en_KE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Admin Panel - MNUC Market">
+<meta name="twitter:description" content="Admin tools for MNUC Market, the student marketplace around Mama Ngina University College Juja.">
+<meta name="twitter:image" content="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="geo.region" content="KE-110">
+<meta name="geo.placename" content="Juja, Kiambu County, Kenya">
+<meta name="geo.position" content="-1.0982;37.0146">
+<meta name="ICBM" content="-1.0982, 37.0146">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
+<meta name="theme-color" content="#1a1a2e">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260518-mojifix2">
+<!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
+<!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
+<!-- CODEX FIX: Repaired mojibake in rendered text. -->
+<!-- CODEX FIX: Replaced remaining double-encoded icon fragments. -->
+<!-- CODEX FIX: Bumped asset version after rendered mojibake cleanup. -->
+</head>
+<body>
+<nav class="navbar" id="navbar"></nav>
+
+<div id="auth-gate" style="display:none;padding:80px 20px;text-align:center">
+  <h2 style="font-family:var(--ff-head);color:var(--red);margin-bottom:10px">⛔ Unauthorized</h2>
+  <p style="color:var(--text2)">This page is restricted to the platform admin.</p>
+  <a href="index.html" class="btn btn-primary mt-2">Back to Home</a>
+</div>
+
+<div id="admin-panel" style="display:none">
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-user">
+        <div style="font-size:1.8rem;margin-bottom:6px">Admin</div>
+        <div class="sidebar-user-name">Admin Panel</div>
+        <div class="sidebar-user-role" style="color:var(--gold)">MNUC Market</div>
+      </div>
+      <a class="sidebar-link active" onclick="showAdminTab('overview')" id="asl-overview"><span class="si">📊</span> Overview</a>
+      <a class="sidebar-link" onclick="showAdminTab('products')" id="asl-products"><span class="si">SKU</span> Products</a>
+      <a class="sidebar-link" onclick="showAdminTab('listings')" id="asl-listings"><span class="si">📦</span> All Listings</a>
+      <a class="sidebar-link" onclick="showAdminTab('users')" id="asl-users"><span class="si">👥</span> All Users</a>
+      <a class="sidebar-link" onclick="showAdminTab('verification')" id="asl-verification"><span class="si">✓</span> Pending Verification</a>
+      <a class="sidebar-link" onclick="showAdminTab('reports')" id="asl-reports"><span class="si">🚩</span> Reports</a>
+      <a class="sidebar-link" onclick="showAdminTab('revenue')" id="asl-revenue"><span class="si">💰</span> Revenue</a>
+      <a class="sidebar-link" onclick="showAdminTab('payouts')" id="asl-payouts"><span class="si">KES</span> Payouts</a>
+      <a class="sidebar-link" onclick="showAdminTab('banners')" id="asl-banners"><span class="si">Ad</span> Banners</a>
+      <a class="sidebar-link" onclick="showAdminTab('deals')" id="asl-deals"><span class="si">Deal</span> Deals</a>
+      <a class="sidebar-link" onclick="showAdminTab('events')" id="asl-events"><span class="si">🎉</span> Events</a>
+      <a class="sidebar-link" onclick="showAdminTab('matches')" id="asl-matches"><span class="si">⚽</span> Match Days</a>
+      <a class="sidebar-link" onclick="showAdminTab('broadcast')" id="asl-broadcast"><span class="si">📢</span> Broadcast</a>
+      <hr style="border:none;border-top:1px solid var(--border);margin:8px 16px">
+      <a class="sidebar-link" href="index.html"><span class="si">Home</span> View Site</a>
+      <a class="sidebar-link" onclick="doLogout()" style="color:var(--red)"><span class="si">🚪</span> Logout</a>
+    </aside>
+
+    <!-- Main -->
+    <div class="dashboard-main">
+
+      <!-- Overview -->
+      <div class="tab-panel active" id="atab-overview">
+        <div class="admin-header"><h2 class="admin-title">Platform Overview</h2><span class="badge badge-green">Live Live</span></div>
+        <div class="stats-grid" id="admin-stats">
+          <div class="stat-card"><div class="stat-label">Total Listings</div><div class="stat-val" id="as-listings">—</div></div>
+          <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-val" id="as-users">—</div></div>
+          <div class="stat-card"><div class="stat-label">Promoted</div><div class="stat-val" id="as-promoted">—</div></div>
+          <div class="stat-card"><div class="stat-label">Reports</div><div class="stat-val" id="as-reports">—</div></div>
+        </div>
+
+        <!-- Revenue chart placeholder -->
+        <div class="card" style="margin-top:8px">
+          <div class="section-title" style="margin-bottom:16px;font-size:1.1rem">💰 Revenue This Month (KES)</div>
+          <div id="revenue-chart-container"></div>
+          <!-- CODEX FIX: Replaces fake revenue bars with an SVG chart rendered from Firestore transactions. -->
+          <div style="margin-top:16px;display:flex;gap:16px;flex-wrap:wrap">
+            <div><div style="font-size:.75rem;color:var(--text2)">Listing Fees</div><div style="font-family:var(--ff-head);font-weight:700;color:var(--gold)" id="rev-fees">KES 0</div></div>
+            <div><div style="font-size:.75rem;color:var(--text2)">Promotions</div><div style="font-family:var(--ff-head);font-weight:700;color:var(--gold)" id="rev-promo">KES 0</div></div>
+            <div><div style="font-size:.75rem;color:var(--text2)">Banners</div><div style="font-family:var(--ff-head);font-weight:700;color:var(--gold)" id="rev-banners">KES 0</div></div>
+            <div><div style="font-size:.75rem;color:var(--text2)">Total</div><div style="font-family:var(--ff-head);font-weight:700;color:var(--green)" id="rev-total">KES 0</div></div>
+          </div>
+        </div>
+
+        <!-- Categories breakdown -->
+        <div class="card" style="margin-top:16px">
+          <div style="font-family:var(--ff-head);font-weight:700;margin-bottom:14px">Listings by Category</div>
+          <div id="cat-breakdown"></div>
+        </div>
+      </div>
+
+      <!-- Product Catalog -->
+      <div class="tab-panel" id="atab-products">
+        <div class="admin-header">
+          <div>
+            <h2 class="admin-title">Product Catalog</h2>
+            <p style="color:var(--text2);font-size:.9rem;margin-top:6px">Manage stock, SKUs, published products, and featured marketplace offers from one producer workspace.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openProductEditor()">+ Add Product</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Catalog Products</div><div class="stat-val" id="prod-total">—</div><div class="stat-sub">Managed SKUs</div></div>
+          <div class="stat-card"><div class="stat-label">Published</div><div class="stat-val" id="prod-published">—</div><div class="stat-sub">Visible to shoppers</div></div>
+          <div class="stat-card"><div class="stat-label">Low Stock</div><div class="stat-val" id="prod-low-stock">—</div><div class="stat-sub">5 units or less</div></div>
+          <div class="stat-card"><div class="stat-label">Featured</div><div class="stat-val" id="prod-featured">—</div><div class="stat-sub">Promoted controls</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Search products or SKU</label>
+              <input class="form-input" id="product-search" placeholder="Search title, SKU, category..." oninput="renderProductsTable()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select class="form-select" id="product-category-filter" onchange="renderProductsTable()">
+                <option value="">All categories</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select class="form-select" id="product-status-filter" onchange="renderProductsTable()">
+                <option value="">All statuses</option>
+                <option value="active">Published</option>
+                <option value="draft">Draft</option>
+                <option value="out_of_stock">Out of stock</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px">
+          <div style="font-family:var(--ff-head);font-weight:700;margin-bottom:8px">Bulk SKU Upload</div>
+          <p style="color:var(--text2);font-size:.84rem;margin-bottom:12px">Paste CSV rows as: SKU, title, price, stock, category. This creates draft products so you can review before publishing.</p>
+          <textarea class="form-textarea" id="sku-bulk-input" rows="5" placeholder="BED-001,Duvet Bundle,1800,12,beddings"></textarea>
+          <button class="btn btn-secondary" style="margin-top:10px" onclick="bulkCreateProducts()">Import SKUs as Drafts</button>
+        </div>
+
+        <div id="admin-products-table"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <!-- All Listings -->
+      <div class="tab-panel" id="atab-listings">
+        <div class="admin-header">
+          <h2 class="admin-title">All Listings</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select class="form-select" id="admin-listing-filter" style="width:auto;padding:8px 12px;font-size:.85rem" onchange="loadAdminListings()">
+              <option value="all">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="active">Active</option>
+              <option value="rejected">Rejected</option>
+              <option value="sold">Sold</option>
+              <option value="deleted">Deleted</option>
+            </select>
+          </div>
+        </div>
+        <div id="admin-listings-table"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <!-- All Users -->
+      <div class="tab-panel" id="atab-users">
+        <div class="admin-header"><h2 class="admin-title">All Users</h2></div>
+        <div id="admin-users-table"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <!-- Verification -->
+      <div class="tab-panel" id="atab-verification">
+        <div class="admin-header"><h2 class="admin-title">Pending Verification</h2></div>
+        <div id="admin-verification-table"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <!-- Reports -->
+      <div class="tab-panel" id="atab-reports">
+        <div class="admin-header"><h2 class="admin-title">Reports</h2></div>
+        <div id="admin-reports-table"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <!-- Revenue -->
+      <div class="tab-panel" id="atab-revenue">
+        <div class="admin-header"><h2 class="admin-title">Revenue</h2></div>
+        <div id="admin-revenue-overview"><div class="loading-screen"><div class="loader"></div></div></div>
+        <div id="admin-payments-table"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <div class="tab-panel" id="atab-payouts">
+        <div class="admin-header"><h2 class="admin-title">Seller Payouts</h2><button class="btn btn-secondary" onclick="exportPayoutsCSV()">Export CSV</button></div>
+        <div id="admin-payouts-table"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+      <!-- CODEX FIX: Adds real revenue overview and seller payout admin surfaces. -->
+
+      <!-- Banners -->
+      <div class="tab-panel" id="atab-banners">
+        <div class="admin-header"><h2 class="admin-title">Banner Ads</h2></div>
+        <div class="card" style="max-width:720px;margin-bottom:20px">
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Business Name</label><input class="form-input" id="banner-business"></div>
+            <div class="form-group"><label class="form-label">Duration (weeks)</label><input type="number" min="1" class="form-input" id="banner-weeks" value="1"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Image URL</label><input class="form-input" id="banner-image" placeholder="https://..."></div>
+          <div class="form-group"><label class="form-label">Link URL</label><input class="form-input" id="banner-link" placeholder="https://..."></div>
+          <button class="btn btn-primary" onclick="addBanner()">Add Banner</button>
+        </div>
+        <div class="card" style="max-width:720px;margin-bottom:20px">
+          <div style="font-family:var(--ff-head);font-weight:700;margin-bottom:12px">Partner Affiliate Banner</div>
+          <div class="form-grid">
+            <input class="form-input" id="partner-name" placeholder="Partner name e.g. Jumia Kenya">
+            <input class="form-input" id="partner-category" placeholder="Category">
+          </div>
+          <input class="form-input" id="partner-logo" placeholder="Logo URL" style="margin-top:12px">
+          <input class="form-input" id="partner-banner" placeholder="Banner image URL" style="margin-top:12px">
+          <input class="form-input" id="partner-link" placeholder="Affiliate link" style="margin-top:12px">
+          <div class="form-grid" style="margin-top:12px">
+            <input type="number" class="form-input" id="partner-fee" value="500" min="0" placeholder="Weekly fee KES">
+            <button class="btn btn-primary" onclick="addPartner()">Add Partner</button>
+          </div>
+        </div>
+        <!-- CODEX FIX: Adds partner controls for active affiliate banners in browse.html. -->
+        <div id="admin-banners-table"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <div class="tab-panel" id="atab-deals">
+        <div class="admin-header"><h2 class="admin-title">Deals Management</h2><span class="badge badge-green">KES 100 basic / KES 200 featured</span></div>
+        <div class="card" style="margin-bottom:18px">
+          <div class="form-grid">
+            <input class="form-input" id="deal-business" placeholder="Business Name">
+            <input class="form-input" id="deal-title" placeholder="Deal Title">
+            <select class="form-select" id="deal-category"><option>Food</option><option>Drinks</option><option>Printing</option><option>Laundry</option><option>Barber</option><option>Other</option></select>
+            <select class="form-select" id="deal-duration"><option value="1">Today only</option><option value="3">3 days</option><option value="7">1 week</option><option value="14">2 weeks</option></select>
+            <input type="number" class="form-input" id="deal-price" placeholder="Price">
+            <input type="number" class="form-input" id="deal-original" placeholder="Original Price">
+          </div>
+          <textarea class="form-textarea" id="deal-description" rows="3" placeholder="Description" style="margin-top:12px"></textarea>
+          <div class="form-grid" style="margin-top:12px">
+            <input class="form-input" id="deal-whatsapp" placeholder="WhatsApp">
+            <input class="form-input" id="deal-location" placeholder="Location">
+          </div>
+          <input class="form-input" id="deal-image" placeholder="Image URL" style="margin-top:12px">
+          <label class="filter-check" style="margin-top:10px"><input type="checkbox" id="deal-featured"> Featured deal</label>
+          <button class="btn btn-primary" style="margin-top:10px" onclick="adminAddDeal()">Add Deal</button>
+        </div>
+        <div id="admin-deals-table"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <div class="tab-panel" id="atab-events">
+        <div class="admin-header"><h2 class="admin-title">Events Management</h2></div>
+        <div id="admin-events-table"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <div class="tab-panel" id="atab-matches">
+        <div class="admin-header"><h2 class="admin-title">Match Days</h2><span class="badge badge-amber">Venue owners can pay KES 50-100</span></div>
+        <div class="card" style="margin-bottom:18px">
+          <div class="form-grid">
+            <input class="form-input" id="match-home" placeholder="Home Team">
+            <input class="form-input" id="match-away" placeholder="Away Team">
+            <select class="form-select" id="match-competition"><option>EPL</option><option>AFCON</option><option>KPL</option><option>UCL</option><option>Other</option></select>
+            <input type="datetime-local" class="form-input" id="match-time">
+            <input class="form-input" id="match-venue" placeholder="Watch venue">
+            <input type="number" class="form-input" id="match-fee" placeholder="Entry fee">
+          </div>
+          <div class="form-grid" style="margin-top:12px">
+            <input class="form-input" id="match-whatsapp" placeholder="WhatsApp">
+            <input class="form-input" id="match-image" placeholder="Image URL optional">
+          </div>
+          <label class="filter-check" style="margin-top:10px"><input type="checkbox" id="match-active" checked> Active</label>
+          <button class="btn btn-primary" style="margin-top:10px" onclick="adminAddMatch()">Add Match Day</button>
+        </div>
+        <div id="admin-matches-table"><div class="loading-screen"><div class="loader"></div></div></div>
+      </div>
+
+      <!-- Broadcast -->
+      <div class="tab-panel" id="atab-broadcast">
+        <div class="admin-header"><h2 class="admin-title">Broadcast Notification</h2></div>
+        <div style="max-width:560px">
+          <div class="card">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="form-group">
+                <label class="form-label">Message Title</label>
+                <input type="text" class="form-input" id="bc-title" placeholder="e.g. Fresher Season is Open!">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Message Body</label>
+                <textarea class="form-textarea" id="bc-body" rows="4" placeholder="Write your message to all MNUC Market users…"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Type</label>
+                <select class="form-select" id="bc-type">
+                  <option value="info">📢 Announcement</option>
+                  <option value="promo">🎉 Promotion</option>
+                  <option value="alert">Alert Alert</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="sendBroadcast()">📤 Send Broadcast</button>
+            </div>
+          </div>
+          <div style="margin-top:20px">
+            <div class="section-title" style="font-size:1rem;margin-bottom:12px">Recent Broadcasts</div>
+            <div id="bc-history"><div class="loading-screen"><div class="loader"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay hidden" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="confirm-title">Confirm Action</div>
+      <button class="modal-close" onclick="document.getElementById('confirm-modal').classList.add('hidden')">✕</button>
+    </div>
+    <p id="confirm-body" style="color:var(--text2);margin-bottom:20px"></p>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-danger" id="confirm-yes">Confirm</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('confirm-modal').classList.add('hidden')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="product-modal">
+  <div class="modal payment-modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="product-modal-title">Add Product</div>
+        <p class="payment-modal-sub">Products are stored with SKU metadata for bulk management and can be published to shoppers.</p>
+      </div>
+      <button class="modal-close" onclick="closeProductEditor()">×</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <input type="hidden" id="product-id">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">SKU *</label><input class="form-input" id="product-sku" placeholder="BED-001"></div>
+        <div class="form-group"><label class="form-label">Stock *</label><input type="number" min="0" class="form-input" id="product-stock" placeholder="10"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Title *</label><input class="form-input" id="product-title" placeholder="Duvet and bedsheet bundle"></div>
+      <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="product-description" rows="4" placeholder="Clear buyer-friendly product details..."></textarea></div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Price (KES) *</label><input type="number" min="0" class="form-input" id="product-price" placeholder="1500"></div>
+        <div class="form-group"><label class="form-label">Category *</label><select class="form-select" id="product-category"></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Images</label><textarea class="form-textarea" id="product-images" rows="3" placeholder="Paste image URLs, one per line"></textarea></div>
+      <div class="form-grid">
+        <label class="filter-check"><input type="checkbox" id="product-published"> Publish to marketplace</label>
+        <label class="filter-check"><input type="checkbox" id="product-featured"> Feature/promote product</label>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer" id="footer"></footer>
+<div id="toast-container"></div>
+<script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
+<script src="js/app.js?v=20260518-mojifix2" defer></script>
+<script type="module" defer>
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, query, where, orderBy, limit, getDocs, doc, getDoc, updateDoc, deleteDoc, getCountFromServer, getAggregateFromServer, sum, addDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app  = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+let catalogProducts = [];
+let currentUser = null;
+
+window.doLogout = async () => { await auth.signOut(); window.location.href='login.html'; };
+
+onAuthStateChanged(auth, async u => {
+  renderNavbar(u); renderFooter();
+  currentUser = u;
+  let adminAllowed = false;
+  if (u) {
+    try {
+      const userSnap = await getDoc(doc(db, 'users', u.uid));
+      adminAllowed = userSnap.exists() && userSnap.data().role === 'admin';
+    } catch (e) {
+      console.error('Admin role check failed', e);
+    }
+  }
+  // CODEX FIX: Gates admin access with the Firestore user role instead of client admin UID.
+  if (!u || !adminAllowed) {
+    document.getElementById('auth-gate').style.display='block';
+    return;
+  }
+  document.getElementById('admin-panel').style.display='block';
+  initProductAdmin();
+  loadOverview();
+  loadProducts();
+  loadAdminListings();
+  loadAdminUsers();
+  loadVerification();
+  loadReports();
+  loadPayments();
+  loadPayouts();
+  loadBanners();
+  loadAdminDeals();
+  loadAdminEvents();
+  loadAdminMatches();
+  loadBroadcastHistory();
+});
+
+async function loadOverview() {
+  try {
+    const [lSnap, uSnap, pSnap, rSnap] = await Promise.all([
+      getCountFromServer(collection(db,'listings')),
+      getCountFromServer(collection(db,'users')),
+      getCountFromServer(query(collection(db,'listings'),where('promoted','==',true),where('status','==','active'))),
+      getCountFromServer(collection(db,'reports')),
+    ]);
+    document.getElementById('as-listings').textContent  = lSnap.data().count;
+    document.getElementById('as-users').textContent     = uSnap.data().count;
+    document.getElementById('as-promoted').textContent  = pSnap.data().count;
+    document.getElementById('as-reports').textContent   = rSnap.data().count;
+
+    // Revenue totals via Firestore aggregates, so admin never downloads the full transaction collection.
+    const [feeAgg, promoAgg, bannerAgg, premiumAgg] = await Promise.all([
+      getAggregateFromServer(query(collection(db,'transactions'), where('type','==','listing_fee')), { total: sum('amount') }),
+      getAggregateFromServer(query(collection(db,'transactions'), where('type','==','promotion')), { total: sum('amount') }),
+      getAggregateFromServer(query(collection(db,'transactions'), where('type','==','banner')), { total: sum('amount') }),
+      getAggregateFromServer(query(collection(db,'transactions'), where('type','==','premium')), { total: sum('amount') }),
+    ]);
+    const fees = feeAgg.data().total || 0;
+    const promo = promoAgg.data().total || 0;
+    const banners = bannerAgg.data().total || 0;
+    const premium = premiumAgg.data().total || 0;
+    document.getElementById('rev-fees').textContent    = formatKES(fees);
+    document.getElementById('rev-promo').textContent   = formatKES(promo);
+    document.getElementById('rev-banners').textContent = formatKES(banners);
+    document.getElementById('rev-total').textContent   = formatKES(fees+promo+banners+premium);
+
+    await renderRevenueChart();
+    // CODEX FIX: Removed fake revenue chart and renders actual last-7-day transaction totals.
+
+    // Category breakdown
+    const lAll = await getDocs(query(collection(db,'listings'),where('status','==','active'),limit(20)));
+    const catCount = {};
+    lAll.docs.forEach(d=>{ const c=d.data().category||'other'; catCount[c]=(catCount[c]||0)+1; });
+    const maxC = Math.max(...Object.values(catCount),1);
+    document.getElementById('cat-breakdown').innerHTML = CATEGORIES.map(c=>{
+      const cnt=catCount[c.id]||0;
+      const pct=Math.round(cnt/maxC*100);
+      return `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:28px;text-align:center">${c.icon}</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:3px">
+            <span>${c.name}</span><span style="color:var(--gold);font-weight:600">${cnt}</span>
+          </div>
+          <div style="height:5px;background:var(--card2);border-radius:99px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:var(--gold);border-radius:99px;transition:.4s"></div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) { console.error(e); }
+}
+
+async function renderRevenueChart() {
+  const container = document.getElementById('revenue-chart-container');
+  if (!container) return;
+  const since = new Date();
+  since.setDate(since.getDate() - 6);
+  since.setHours(0,0,0,0);
+  const snap = await getDocs(query(collection(db,'transactions'), orderBy('createdAt','desc'), limit(300)));
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(since);
+    d.setDate(since.getDate() + i);
+    const key = d.toISOString().slice(0,10);
+    return { key, label: d.toLocaleDateString('en-KE', { weekday:'short' }), total: 0 };
+  });
+  snap.docs.forEach(docSnap => {
+    const tx = docSnap.data();
+    const created = new Date(toMillis(tx.createdAt));
+    if (!created || created < since || tx.status === 'failed') return;
+    const key = created.toISOString().slice(0,10);
+    const day = days.find(d => d.key === key);
+    if (day) day.total += Number(tx.amount || 0);
+  });
+  const max = Math.max(...days.map(d => d.total), 0);
+  if (!max) {
+    container.innerHTML = `<div class="empty-state" style="padding:24px"><p>No transactions yet — revenue will appear here once payments are processed.</p></div>`;
+    return;
+  }
+  const width = 700, height = 220, pad = 36, chartH = height - 70, barW = 44, gap = 42;
+  const yTicks = [max, Math.round(max / 2), 0];
+  const bars = days.map((d, i) => {
+    const h = Math.max(4, Math.round((d.total / max) * chartH));
+    const x = pad + i * (barW + gap);
+    const y = pad + chartH - h;
+    return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="#c9a44a"></rect><text x="${x + barW/2}" y="${height - 20}" text-anchor="middle" fill="#8494a8" font-size="12">${d.label}</text><text x="${x + barW/2}" y="${y - 6}" text-anchor="middle" fill="#dfeeff" font-size="11">KES ${Math.round(d.total).toLocaleString('en-KE')}</text>`;
+  }).join('');
+  const ticks = yTicks.map((v, i) => {
+    const y = pad + (i * chartH / 2);
+    return `<text x="0" y="${y + 4}" fill="#8494a8" font-size="11">KES ${v.toLocaleString('en-KE')}</text><line x1="${pad}" y1="${y}" x2="${width - 20}" y2="${y}" stroke="rgba(132,148,168,.18)"></line>`;
+  }).join('');
+  container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Revenue bar chart for the last 7 days" style="width:100%;max-width:760px;height:auto">${ticks}${bars}</svg>`;
+}
+// CODEX FIX: Builds the admin revenue SVG from real Firestore transaction amounts.
+
+function initProductAdmin() {
+  const productCategory = document.getElementById('product-category');
+  const productCategoryFilter = document.getElementById('product-category-filter');
+  if (productCategory && !productCategory.dataset.ready) {
+    productCategory.innerHTML = CATEGORIES.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+    productCategory.dataset.ready = '1';
+  }
+  if (productCategoryFilter && !productCategoryFilter.dataset.ready) {
+    productCategoryFilter.innerHTML = '<option value="">All categories</option>' + CATEGORIES.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+    productCategoryFilter.dataset.ready = '1';
+  }
+}
+
+async function loadProducts() {
+  const el = document.getElementById('admin-products-table');
+  if (!el) return;
+  try {
+    const snap = await getDocs(query(collection(db,'listings'), orderBy('createdAt','desc'), limit(20)));
+    catalogProducts = snap.docs.map(d=>normalizeListingSellerFields({id:d.id,...d.data()}));
+    renderProductsTable();
+  } catch(e) {
+    el.innerHTML = `<p style="color:var(--red);padding:20px">${e.message}</p>`;
+  }
+}
+
+window.renderProductsTable = function() {
+  const el = document.getElementById('admin-products-table');
+  if (!el) return;
+  const term = (document.getElementById('product-search')?.value || '').trim().toLowerCase();
+  const cat = document.getElementById('product-category-filter')?.value || '';
+  const status = document.getElementById('product-status-filter')?.value || '';
+  const filtered = catalogProducts.filter(p => {
+    const haystack = `${p.title||''} ${p.sku||''} ${p.category||''}`.toLowerCase();
+    if (term && !haystack.includes(term)) return false;
+    if (cat && p.category !== cat) return false;
+    if (status === 'active' && p.status !== 'active') return false;
+    if (status === 'draft' && p.status !== 'draft') return false;
+    if (status === 'out_of_stock' && Number(p.stock||0) > 0) return false;
+    return true;
+  });
+  const published = catalogProducts.filter(p=>p.status==='active').length;
+  const lowStock = catalogProducts.filter(p=>Number(p.stock||0) <= 5).length;
+  const featured = catalogProducts.filter(p=>isPromotionActive(p) || p.featured).length;
+  document.getElementById('prod-total').textContent = catalogProducts.length;
+  document.getElementById('prod-published').textContent = published;
+  document.getElementById('prod-low-stock').textContent = lowStock;
+  document.getElementById('prod-featured').textContent = featured;
+  if (!filtered.length) { el.innerHTML = emptyState('SKU','No products found','Try another search or add a product.'); return; }
+  el.innerHTML = `
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Views</th><th>Growth</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${filtered.map(p=>`
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              ${p.images?.[0]?`<img class="td-img" src="${escapeHTML(p.images[0])}" alt="">`:`<div class="td-img" style="display:grid;place-items:center;background:var(--card2)">${getCat(p.category).icon}</div>`}
+              <div>
+                <div style="font-weight:700">${escapeHTML(p.title||'Untitled product')}</div>
+                <div style="font-size:.72rem;color:var(--text3)">Fast checkout ready: ${Number(p.stock||0) > 0 && p.status === 'active' ? 'yes' : 'review'}</div>
+              </div>
+            </div>
+          </td>
+          <td><strong>${escapeHTML(p.sku || 'NO-SKU')}</strong></td>
+          <td>${getCat(p.category).name}</td>
+          <td style="font-weight:800;color:var(--gold)">${formatKES(p.price||0)}</td>
+          <td><span class="badge ${Number(p.stock||0) <= 5 ? 'badge-amber' : 'badge-green'}">${Number(p.stock||0)}</span></td>
+          <td><span class="badge ${p.status==='active'?'badge-green':p.status==='draft'?'badge-amber':'badge-red'}">${p.status||'draft'}</span></td>
+          <td>${Number(p.views || 0)}</td>
+          <td>${isPromotionActive(p) || p.featured ? '<span class="badge badge-purple">Featured</span>' : '<span style="color:var(--text3)">Standard</span>'}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="openProductEditor('${p.id}')">Edit</button>
+            <button class="btn btn-sm" onclick="toggleProductPublished('${p.id}')">${p.status==='active'?'Unpublish':'Publish'}</button>
+            <button class="btn btn-sm" onclick="toggleProductFeatured('${p.id}')">Feature</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+};
+
+window.openProductEditor = function(productId='') {
+  const product = catalogProducts.find(p=>p.id===productId) || {};
+  document.getElementById('product-modal-title').textContent = productId ? 'Edit Product' : 'Add Product';
+  document.getElementById('product-id').value = productId;
+  document.getElementById('product-sku').value = product.sku || '';
+  document.getElementById('product-stock').value = product.stock ?? 1;
+  document.getElementById('product-title').value = product.title || '';
+  document.getElementById('product-description').value = product.description || '';
+  document.getElementById('product-price').value = product.price || '';
+  document.getElementById('product-category').value = product.category || 'other';
+  document.getElementById('product-images').value = Array.isArray(product.images) ? product.images.join('\n') : '';
+  document.getElementById('product-published').checked = product.status === 'active';
+  document.getElementById('product-featured').checked = Boolean(product.featured || isPromotionActive(product));
+  document.getElementById('product-modal').classList.remove('hidden');
+};
+
+window.closeProductEditor = function() {
+  document.getElementById('product-modal').classList.add('hidden');
+};
+
+window.saveProduct = async function() {
+  const id = document.getElementById('product-id').value;
+  const sku = document.getElementById('product-sku').value.trim().toUpperCase();
+  const title = document.getElementById('product-title').value.trim();
+  const price = Number(document.getElementById('product-price').value || 0);
+  const stock = Number(document.getElementById('product-stock').value || 0);
+  const category = document.getElementById('product-category').value;
+  if (!sku || !title || !category || price < 0) { toast('SKU, title, category and price are required.', 'error'); return; }
+  const published = document.getElementById('product-published').checked;
+  const featured = document.getElementById('product-featured').checked;
+  const data = {
+    sku,
+    title,
+    description: document.getElementById('product-description').value.trim(),
+    price,
+    stock,
+    category,
+    images: document.getElementById('product-images').value.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,5),
+    status: stock <= 0 ? 'draft' : (published ? 'active' : 'draft'),
+    featured,
+    promoted: featured,
+    promotedUntil: featured ? Date.now()+7*24*3600*1000 : null,
+    sellerId: currentUser?.uid || "admin",
+    sellerName: 'MNUC Market Admin',
+    // CODEX FIX: Admin-created catalog listings are owned by the signed-in admin user.
+    sellerType: 'Store',
+    sellerContact: ADMIN_CONTACT.phone,
+    sellerVerified: true,
+    isAdminProduct: true,
+    source: 'admin-catalog',
+    updatedAt: serverTimestamp()
+  };
+  if (id) {
+    await updateDoc(doc(db,'listings',id), data);
+  } else {
+    await addDoc(collection(db,'listings'), { ...data, views:0, contactClicks:0, createdAt: serverTimestamp() });
+  }
+  closeProductEditor();
+  toast('Product saved.','success');
+  loadProducts(); loadAdminListings(); loadOverview();
+};
+
+window.toggleProductPublished = async function(id) {
+  const product = catalogProducts.find(p=>p.id===id);
+  if (!product) return;
+  const next = product.status === 'active' ? 'draft' : 'active';
+  await updateDoc(doc(db,'listings',id), { status: next, updatedAt: serverTimestamp() });
+  toast(next === 'active' ? 'Product published.' : 'Product unpublished.','success');
+  loadProducts(); loadAdminListings();
+};
+
+window.toggleProductFeatured = async function(id) {
+  const product = catalogProducts.find(p=>p.id===id);
+  if (!product) return;
+  const next = !(product.featured || isPromotionActive(product));
+  await updateDoc(doc(db,'listings',id), { featured: next, promoted: next, promotedUntil: next ? Date.now()+7*24*3600*1000 : null, updatedAt: serverTimestamp() });
+  toast(next ? 'Product featured.' : 'Product removed from featured.','success');
+  loadProducts(); loadAdminListings(); loadOverview();
+};
+
+window.deleteProduct = async function(id) {
+  showConfirm('Delete Product', 'This removes the product from the catalog. Use unpublish if you only want to hide it.', async () => {
+    await deleteDoc(doc(db,'listings',id));
+    toast('Product deleted.','success');
+    loadProducts(); loadAdminListings(); loadOverview();
+  });
+};
+
+window.bulkCreateProducts = async function() {
+  const raw = document.getElementById('sku-bulk-input').value.trim();
+  if (!raw) { toast('Paste at least one CSV row.', 'error'); return; }
+  const rows = raw.split(/\n+/).map(line=>line.split(',').map(x=>x.trim())).filter(parts=>parts.length >= 5);
+  if (!rows.length) { toast('Use rows like SKU, title, price, stock, category.', 'error'); return; }
+  await Promise.all(rows.map(([sku,title,price,stock,category]) => addDoc(collection(db,'listings'), {
+    sku: sku.toUpperCase(),
+    title,
+    price: Number(price || 0),
+    stock: Number(stock || 0),
+    category: CATEGORIES.some(c=>c.id===category) ? category : 'other',
+    description: 'Draft product imported by SKU bulk upload. Review images, description and publish status before making it live.',
+    images: [],
+    status: 'draft',
+    sellerId: currentUser?.uid || "admin",
+    sellerName: 'MNUC Market Admin',
+    // CODEX FIX: Admin-created catalog listings are owned by the signed-in admin user.
+    sellerType: 'Store',
+    sellerContact: ADMIN_CONTACT.phone,
+    sellerVerified: true,
+    isAdminProduct: true,
+    source: 'sku-bulk-upload',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  })));
+  document.getElementById('sku-bulk-input').value = '';
+  toast(`${rows.length} SKU draft product${rows.length===1?'':'s'} imported.`, 'success');
+  loadProducts(); loadAdminListings(); loadOverview();
+};
+
+window.loadAdminListings = async function() {
+  const el = document.getElementById('admin-listings-table');
+  el.innerHTML = '<div class="loading-screen"><div class="loader"></div></div>';
+  const filter = document.getElementById('admin-listing-filter')?.value||'all';
+  try {
+    let q = filter==='all'
+      ? query(collection(db,'listings'), orderBy('createdAt','desc'), limit(20))
+      : query(collection(db,'listings'), where('status','==',filter), orderBy('createdAt','desc'), limit(20));
+    const snap = await getDocs(q);
+    if (snap.empty) { el.innerHTML=emptyState('📦','No listings',''); return; }
+    el.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Seller</th><th>Price</th><th>Status</th><th>Views</th><th>Promoted</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${snap.docs.map(d=>{const l={id:d.id,...d.data()};return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                ${l.images?.[0]?`<img class="td-img" src="${l.images[0]}" alt="" loading="lazy" decoding="async">`:`<div class="td-img" style="display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:var(--card2)">${getCat(l.category).icon}</div>`}
+                <div style="font-size:.85rem;font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.title}</div>
+              </div>
+            </td>
+            <td style="font-size:.82rem;color:var(--text2)">${l.sellerName||'—'}</td>
+            <td style="font-weight:700;color:var(--gold)">${formatKES(l.price)}</td>
+            <td><span class="badge ${l.status==='active'?'badge-green':l.status==='pending'?'badge-amber':l.status==='sold'?'badge-blue':'badge-red'}">${l.status}</span></td>
+            <td>${l.views||0}</td>
+            <td>${isPromotionActive(l)?`<span class="badge badge-amber">Promoted</span><div style="font-size:.72rem;color:var(--text3)">${l.promotedUntil ? new Date(toMillis(l.promotedUntil)).toLocaleDateString('en-KE') : 'No expiry'}</div>`:'—'}</td>
+            <td style="font-size:.78rem;color:var(--text2)">${l.createdAt?.toDate?.().toLocaleDateString('en-KE')||'—'}</td>
+            <td style="display:flex;gap:4px;flex-wrap:wrap">
+              <a href="listing.html?id=${l.id}" class="btn btn-ghost btn-sm">View</a>
+              ${l.status==='pending'?`<button class="btn btn-primary btn-sm" onclick="approveListing('${l.id}','${escapeHTML(l.sellerContact || l.sellerPhone || '')}','${escapeHTML(l.title || '')}')">Approve</button><button class="btn btn-danger btn-sm" onclick="rejectListing('${l.id}')">Reject</button>`:''}
+              ${l.status!=='deleted'?`<button class="btn btn-danger btn-sm" onclick="adminDelete('${l.id}')">Delete</button>`:''}
+              ${!l.promoted&&l.status==='active'?`<button class="btn btn-sm" style="background:rgba(245,158,11,.1);color:var(--gold);border:1px solid rgba(245,158,11,.3)" onclick="adminPromote('${l.id}')">Promote</button>`:''}
+            </td>
+          </tr>`;}).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } catch(e) { el.innerHTML=`<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+};
+
+async function loadAdminUsers() {
+  const el = document.getElementById('admin-users-table');
+  try {
+    const snap = await getDocs(query(collection(db,'users'), orderBy('createdAt','desc'), limit(20)));
+    if (snap.empty) { el.innerHTML=emptyState('👥','No users yet',''); return; }
+    el.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Course</th><th>Year</th><th>Phone</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${snap.docs.map(d=>{const u={id:d.id,...d.data()};return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="width:32px;height:32px;border-radius:99px;background:linear-gradient(135deg,var(--gold),#f97316);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#000;flex-shrink:0">${initials(u.name||u.email)}</div>
+                <div style="font-weight:600;font-size:.88rem">${u.name||'—'}</div>
+              </div>
+            </td>
+            <td style="font-size:.82rem;color:var(--text2)">${u.email||'—'}</td>
+            <td style="font-size:.82rem">${u.course||'—'}</td>
+            <td style="font-size:.82rem">${u.year||'—'}</td>
+            <td style="font-size:.82rem">${u.phone||'—'}</td>
+            <td style="font-size:.78rem;color:var(--text2)">${u.createdAt?.toDate?.().toLocaleDateString('en-KE')||'—'}</td>
+            <td>
+              <button class="btn btn-danger btn-sm" onclick="banUser('${u.id}')">Ban</button>
+            </td>
+          </tr>`;}).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } catch(e) { el.innerHTML=`<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+}
+
+async function loadVerification() {
+  const el = document.getElementById('admin-verification-table');
+  try {
+    const snap = await getDocs(query(collection(db,'users'), limit(20)));
+    const pending = snap.docs
+      .map(d=>({id:d.id,...d.data()}))
+      .filter(u=>(u.admissionNumber || u.studentId) && !u.verified && u.verificationStatus !== 'rejected');
+    if (!pending.length) { el.innerHTML=emptyState('✓','No pending verification','All submitted admission numbers are handled.'); return; }
+    el.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Admission Number</th><th>Course</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${pending.map(u=>`
+          <tr>
+            <td>${escapeHTML(u.name||'—')}</td>
+            <td>${escapeHTML(u.email||'—')}</td>
+            <td><strong>${escapeHTML(u.admissionNumber || u.studentId)}</strong></td>
+            <td>${escapeHTML(u.course||'—')}</td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-primary btn-sm" onclick="approveUser('${u.id}')">Approve</button>
+              <button class="btn btn-danger btn-sm" onclick="rejectUser('${u.id}')">Reject</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } catch(e) { el.innerHTML=`<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+}
+
+window.approveUser = async function(uid) {
+  await updateDoc(doc(db,'users',uid), { verified:true, verificationStatus:'approved' });
+  const listingSnap = await getDocs(query(collection(db,'listings'), where('sellerId','==',uid), limit(20)));
+  await Promise.all(listingSnap.docs.map(d=>updateDoc(doc(db,'listings',d.id), { sellerVerified:true })));
+  toast('User verified.','success');
+  loadVerification(); loadAdminUsers();
+};
+
+window.rejectUser = async function(uid) {
+  await updateDoc(doc(db,'users',uid), { verified:false, verificationStatus:'rejected' });
+  toast('Verification rejected.','success');
+  loadVerification();
+};
+
+async function loadReports() {
+  const el = document.getElementById('admin-reports-table');
+  try {
+    const snap = await getDocs(query(collection(db,'reports'), orderBy('createdAt','desc'), limit(20)));
+    if (snap.empty) { el.innerHTML=emptyState('🚩','No reports','All clear!'); return; }
+    el.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Listing ID</th><th>Reason</th><th>Reported By</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${snap.docs.map(d=>{const r={id:d.id,...d.data()};return `
+          <tr>
+            <td><a href="listing.html?id=${r.listingId}" style="color:var(--gold);font-size:.85rem">${r.listingId}</a></td>
+            <td style="font-size:.85rem">${r.reason}</td>
+            <td style="font-size:.8rem;color:var(--text2)">${r.reportedBy?.slice(0,10)}…</td>
+            <td style="font-size:.78rem;color:var(--text2)">${r.createdAt?.toDate?.().toLocaleDateString('en-KE')||'—'}</td>
+            <td style="display:flex;gap:4px">
+              <button class="btn btn-danger btn-sm" onclick="adminDelete('${r.listingId}')">Delete Listing</button>
+              <button class="btn btn-ghost btn-sm" onclick="dismissReport('${r.id}')">Dismiss</button>
+            </td>
+          </tr>`;}).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } catch(e) { el.innerHTML=`<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+}
+
+async function loadPayments() {
+  const el = document.getElementById('admin-payments-table');
+  try {
+    const snap = await getDocs(query(collection(db,'transactions'), orderBy('createdAt','desc'), limit(20)));
+    renderRevenueOverviewFromDocs(snap.docs.map(d=>({id:d.id,...d.data()})));
+    if (snap.empty) { el.innerHTML=emptyState('💰','No payments yet','Revenue will appear here when students pay.'); return; }
+    el.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Amount</th><th>Phone</th><th>Reference</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          ${snap.docs.map(d=>{const p={id:d.id,...d.data()};return `
+          <tr>
+            <td><span class="badge badge-amber">${p.type||'payment'}</span></td>
+            <td style="font-weight:700;color:var(--green)">${formatKES(p.amount||0)}</td>
+            <td style="font-size:.85rem">${p.phone||'—'}</td>
+            <td style="font-size:.78rem;color:var(--text2)">${p.reference||p.id.slice(0,12)}</td>
+            <td><span class="badge ${p.status==='completed'?'badge-green':'badge-amber'}">${p.status||'pending'}</span></td>
+            <td style="font-size:.78rem;color:var(--text2)">${p.createdAt?.toDate?.().toLocaleDateString('en-KE')||'—'}</td>
+          </tr>`;}).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } catch(e) { el.innerHTML=`<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+}
+
+function renderRevenueOverviewFromDocs(transactions) {
+  const el = document.getElementById('admin-revenue-overview');
+  if (!el) return;
+  const start = new Date(); start.setDate(start.getDate() - 30); start.setHours(0,0,0,0);
+  const recent = transactions.filter(t => toMillis(t.createdAt) >= start.getTime() && t.status !== 'failed');
+  const sumType = type => recent.filter(t=>t.type === type).reduce((a,t)=>a+Number(t.amount||0),0);
+  const listingFees = sumType('listing_fee');
+  const promotions = sumType('promotion');
+  const banners = sumType('banner');
+  const premium = sumType('premium');
+  const purchases = recent.filter(t=>t.type === 'purchase');
+  const pendingSellerIds = new Set(purchases.filter(t=>!t.paid).map(t=>t.sellerId).filter(Boolean));
+  const pendingPayouts = purchases.reduce((a,t)=>a + (Number(t.amount||0) * 0.95), 0);
+  const earners = {};
+  purchases.forEach(t => {
+    const sellerId = t.sellerId || 'unknown';
+    earners[sellerId] ||= { name: t.sellerName || sellerId, listingIds: new Set(), views: 0, revenue: 0 };
+    if (t.listingId) earners[sellerId].listingIds.add(t.listingId);
+    earners[sellerId].views += Number(t.views || 0);
+    earners[sellerId].revenue += Number(t.amount || 0);
+  });
+  const topEarners = Object.values(earners).sort((a,b)=>b.revenue-a.revenue).slice(0,5);
+  el.innerHTML = `<div class="card" style="margin-bottom:18px">
+    <div class="section-title" style="font-size:1rem">Revenue Overview (Last 30 Days)</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Listing Fees</div><div class="stat-val">${formatKES(listingFees)}</div></div>
+      <div class="stat-card"><div class="stat-label">Promotions</div><div class="stat-val">${formatKES(promotions)}</div></div>
+      <div class="stat-card"><div class="stat-label">Banners</div><div class="stat-val">${formatKES(banners)}</div></div>
+      <div class="stat-card"><div class="stat-label">Premium</div><div class="stat-val">${formatKES(premium)}</div></div>
+      <div class="stat-card"><div class="stat-label">TOTAL</div><div class="stat-val">${formatKES(listingFees+promotions+banners+premium)}</div></div>
+      <div class="stat-card"><div class="stat-label">Pending Payouts</div><div class="stat-val">${formatKES(pendingPayouts)}</div><div class="stat-sub">to ${pendingSellerIds.size} sellers</div></div>
+    </div>
+    <div class="table-wrap mt-2"><table><thead><tr><th>Seller Name</th><th>Listings</th><th>Views</th><th>Revenue</th></tr></thead><tbody>${topEarners.length ? topEarners.map(e=>`<tr><td>${escapeHTML(e.name)}</td><td>${e.listingIds.size}</td><td>${e.views}</td><td>${formatKES(e.revenue)}</td></tr>`).join('') : '<tr><td colspan="4" style="color:var(--text2)">No purchase transactions this month.</td></tr>'}</tbody></table></div>
+  </div>`;
+}
+// CODEX FIX: Builds the 30-day revenue overview and top earners from real transaction documents.
+
+let payoutRows = [];
+async function loadPayouts() {
+  const el = document.getElementById('admin-payouts-table');
+  if (!el) return;
+  try {
+    const snap = await getDocs(query(collection(db,'transactions'), where('type','==','purchase'), orderBy('createdAt','desc'), limit(200)));
+    const grouped = {};
+    snap.docs.forEach(d => {
+      const tx = { id:d.id, ...d.data() };
+      if (!tx.sellerId || tx.paid) return;
+      grouped[tx.sellerId] ||= { sellerId: tx.sellerId, sellerName: tx.sellerName || tx.sellerId, total: 0, txIds: [] };
+      grouped[tx.sellerId].total += Number(tx.amount || 0);
+      grouped[tx.sellerId].txIds.push(tx.id);
+    });
+    payoutRows = Object.values(grouped).map(row => ({ ...row, platformFee: row.total * 0.05, owed: row.total * 0.95 }));
+    if (!payoutRows.length) { el.innerHTML = emptyState('KES','No pending payouts','Purchases will appear here when sellers make sales.'); return; }
+    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Seller</th><th>Total Earned</th><th>Platform Fee (5%)</th><th>Amount Owed</th><th>Actions</th></tr></thead><tbody>${payoutRows.map(r=>`
+      <tr><td>${escapeHTML(r.sellerName)}</td><td>${formatKES(r.total)}</td><td>${formatKES(r.platformFee)}</td><td style="font-weight:800;color:var(--green)">${formatKES(r.owed)}</td><td><button class="btn btn-primary btn-sm" onclick="markPayoutPaid('${r.sellerId}')">Mark as Paid</button></td></tr>`).join('')}</tbody></table></div>`;
+  } catch(e) { el.innerHTML = `<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+}
+
+window.markPayoutPaid = async function(sellerId) {
+  const row = payoutRows.find(r=>r.sellerId === sellerId);
+  if (!row) return;
+  await addDoc(collection(db,'payouts'), { sellerId, sellerName: row.sellerName, gross: row.total, platformFee: row.platformFee, amountPaid: row.owed, paid:true, paidAt:serverTimestamp(), transactionIds: row.txIds });
+  await Promise.all(row.txIds.map(id => updateDoc(doc(db,'transactions',id), { paid:true, paidAt:serverTimestamp() })));
+  toast('Payout marked as paid.','success');
+  loadPayouts(); loadPayments();
+};
+
+window.exportPayoutsCSV = function() {
+  const header = 'Seller Name,Seller ID,Total Earned,Platform Fee,Amount Owed';
+  const rows = payoutRows.map(r => [r.sellerName, r.sellerId, r.total, r.platformFee, r.owed].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  const blob = new Blob([[header, ...rows].join('\n')], { type:'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `mnuc-payouts-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+// CODEX FIX: Adds seller payout grouping, paid tracking, and CSV export.
+
+async function loadBanners() {
+  const el = document.getElementById('admin-banners-table');
+  if (!el) return;
+  try {
+    const snap = await getDocs(query(collection(db,'banners'), limit(20)));
+    if (snap.empty) {
+      el.innerHTML=emptyState('Ad','No banners','Add a banner to sell homepage ad space.');
+      await loadPartners();
+      return;
+    }
+    el.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Business</th><th>Preview</th><th>Status</th><th>Expires</th><th>Actions</th></tr></thead><tbody>' +
+      snap.docs.map(d => {
+        const b = {id:d.id,...d.data()};
+        return `<tr><td>${escapeHTML(b.businessName||'—')}</td><td>${b.imageUrl?`<img class="td-img" src="${escapeHTML(b.imageUrl)}" alt="">`:'—'}</td><td><span class="badge ${b.active?'badge-green':'badge-red'}">${b.active?'active':'inactive'}</span></td><td>${b.expiresAt ? new Date(toMillis(b.expiresAt)).toLocaleDateString('en-KE') : '—'}</td><td><button class="btn btn-danger btn-sm" onclick="deactivateBanner('${b.id}')">Deactivate</button></td></tr>`;
+      }).join('') + '</tbody></table></div>';
+    await loadPartners();
+  } catch(e) { el.innerHTML=`<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+}
+
+async function loadPartners() {
+  const el = document.getElementById('admin-banners-table');
+  if (!el) return;
+  try {
+    const snap = await getDocs(query(collection(db,'partners'), limit(20)));
+    if (snap.empty) return;
+    el.innerHTML += '<div class="table-wrap mt-2"><table><thead><tr><th>Partner</th><th>Category</th><th>Weekly Fee</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
+      snap.docs.map(d => {
+        const p = {id:d.id,...d.data()};
+        return `<tr><td>${escapeHTML(p.name||'Partner')}</td><td>${escapeHTML(p.category||'—')}</td><td>${formatKES(p.weeklyFeeKES||0)}</td><td><span class="badge ${p.active?'badge-green':'badge-red'}">${p.active?'active':'inactive'}</span></td><td><button class="btn btn-danger btn-sm" onclick="deactivatePartner('${p.id}')">Deactivate</button></td></tr>`;
+      }).join('') + '</tbody></table></div>';
+  } catch(e) {}
+}
+
+window.addBanner = async function() {
+  const businessName = document.getElementById('banner-business').value.trim();
+  const imageUrl = document.getElementById('banner-image').value.trim();
+  const linkUrl = document.getElementById('banner-link').value.trim();
+  const weeks = Math.max(1, Number(document.getElementById('banner-weeks').value || 1));
+  if (!businessName || !imageUrl || !linkUrl) { toast('Fill all banner fields.', 'error'); return; }
+  await addDoc(collection(db,'banners'), { businessName, imageUrl, linkUrl, active:true, expiresAt: Date.now() + weeks*7*24*3600*1000, createdAt: serverTimestamp() });
+  await addDoc(collection(db,'transactions'), { type:'banner', amount: weeks * 500, currency:'KES', status:'completed', method:'mpesa', userId: currentUser?.uid || 'admin', createdAt: serverTimestamp() });
+  toast('Banner added.','success');
+  loadBanners(); loadOverview(); loadPayments();
+};
+
+window.deactivateBanner = async function(id) {
+  await updateDoc(doc(db,'banners',id), { active:false });
+  toast('Banner deactivated.','success');
+  loadBanners();
+};
+
+window.addPartner = async function() {
+  const name = document.getElementById('partner-name').value.trim();
+  const logoUrl = document.getElementById('partner-logo').value.trim();
+  const bannerUrl = document.getElementById('partner-banner').value.trim();
+  const affiliateLink = document.getElementById('partner-link').value.trim();
+  const category = document.getElementById('partner-category').value.trim();
+  const weeklyFeeKES = Number(document.getElementById('partner-fee').value || 500);
+  if (!name || !bannerUrl || !affiliateLink) { toast('Partner name, banner, and link are required.', 'error'); return; }
+  await addDoc(collection(db,'partners'), { name, logoUrl, bannerUrl, affiliateLink, category, active:true, weeklyFeeKES, createdAt:serverTimestamp() });
+  await addDoc(collection(db,'transactions'), { type:'banner', amount: weeklyFeeKES, currency:'KES', status:'completed', method:'manual', userId: currentUser?.uid || 'admin', partnerName:name, createdAt: serverTimestamp() });
+  toast('Partner added.','success');
+  loadBanners(); loadPartners(); loadOverview(); loadPayments();
+};
+
+window.deactivatePartner = async function(id) {
+  await updateDoc(doc(db,'partners',id), { active:false });
+  toast('Partner deactivated.','success');
+  loadBanners(); loadPartners();
+};
+// CODEX FIX: Adds CRUD-lite partner banner management and revenue tracking.
+
+async function loadAdminDeals() {
+  const el = document.getElementById('admin-deals-table');
+  if (!el) return;
+  try {
+    const snap = await getDocs(query(collection(db,'deals'), limit(20)));
+    const rows = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>toMillis(b.createdAt)-toMillis(a.createdAt));
+    if (!rows.length) { el.innerHTML = emptyState('Deal','No deals yet','Post the first campus deal.'); return; }
+    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Deal</th><th>Price</th><th>Valid</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows.map(d=>`
+      <tr><td><strong>${escapeHTML(d.businessName||'')}</strong><div>${escapeHTML(d.dealTitle||'')}</div></td><td>${formatKES(d.price||0)}</td><td>${d.validUntil ? new Date(toMillis(d.validUntil)).toLocaleDateString('en-KE') : '—'}</td><td><span class="badge ${isFutureTimestamp(d.validUntil)&&d.status==='active'?'badge-green':'badge-red'}">${isFutureTimestamp(d.validUntil)&&d.status==='active'?'active':'expired'}</span></td><td><button class="btn btn-danger btn-sm" onclick="adminDeactivateDeal('${d.id}')">Deactivate</button></td></tr>`).join('')}</tbody></table></div>`;
+  } catch(e) { el.innerHTML = `<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+}
+
+window.adminAddDeal = async function() {
+  const days = Number(document.getElementById('deal-duration').value || 3);
+  const featured = document.getElementById('deal-featured').checked;
+  await addDoc(collection(db,'deals'), {
+    businessName: document.getElementById('deal-business').value.trim(),
+    dealTitle: document.getElementById('deal-title').value.trim(),
+    description: document.getElementById('deal-description').value.trim(),
+    category: document.getElementById('deal-category').value,
+    price: Number(document.getElementById('deal-price').value || 0),
+    originalPrice: Number(document.getElementById('deal-original').value || 0),
+    validUntil: Date.now()+days*24*3600*1000,
+    imageUrl: document.getElementById('deal-image').value.trim(),
+    contactWhatsApp: document.getElementById('deal-whatsapp').value.trim(),
+    location: document.getElementById('deal-location').value.trim(),
+    featured,
+    postedBy: 'admin',
+    createdAt: serverTimestamp(),
+    status: 'active'
+  });
+  await addDoc(collection(db,'transactions'), { type: featured ? 'featured_deal' : 'deal', amount: featured ? 200 : 100, status:'completed', method:'mpesa', userId: currentUser?.uid || 'admin', createdAt:serverTimestamp() });
+  toast('Deal added.','success'); loadAdminDeals(); loadOverview();
+};
+
+window.adminDeactivateDeal = async function(id) {
+  await updateDoc(doc(db,'deals',id), { status:'expired' });
+  toast('Deal deactivated.','success'); loadAdminDeals();
+};
+
+async function loadAdminEvents() {
+  const el = document.getElementById('admin-events-table');
+  if (!el) return;
+  try {
+    const snap = await getDocs(query(collection(db,'events'), limit(20)));
+    const rows = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>toMillis(b.createdAt)-toMillis(a.createdAt));
+    if (!rows.length) { el.innerHTML = emptyState('🎉','No events yet','Student events will appear here.'); return; }
+    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Event</th><th>Date</th><th>Posted By</th><th>Promoted</th><th>Actions</th></tr></thead><tbody>${rows.map(e=>`
+      <tr><td><strong>${escapeHTML(e.title||'')}</strong><div>${escapeHTML(e.venue||'')}</div></td><td>${e.date ? new Date(toMillis(e.date)).toLocaleDateString('en-KE') : '—'}</td><td>${escapeHTML(e.postedByName||e.postedBy||'—')}</td><td>${e.promoted?'<span class="badge badge-amber">HOT</span>':'—'}</td><td style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="adminEditEvent('${e.id}')">Edit</button><button class="btn btn-primary btn-sm" onclick="adminPromoteEvent('${e.id}')">Promote</button><button class="btn btn-danger btn-sm" onclick="adminRemoveEvent('${e.id}')">Remove</button></td></tr>`).join('')}</tbody></table></div>`;
+  } catch(e) { el.innerHTML = `<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+}
+
+window.adminPromoteEvent = async function(id) { await updateDoc(doc(db,'events',id), { promoted:true }); toast('Event promoted.','success'); loadAdminEvents(); };
+window.adminEditEvent = async function(id) {
+  const title = prompt('Update event title');
+  if (!title) return;
+  const venue = prompt('Update venue') || '';
+  await updateDoc(doc(db,'events',id), { title, venue });
+  toast('Event updated.','success');
+  loadAdminEvents();
+};
+window.adminRemoveEvent = async function(id) { await updateDoc(doc(db,'events',id), { status:'expired' }); toast('Event removed.','success'); loadAdminEvents(); };
+
+async function loadAdminMatches() {
+  const el = document.getElementById('admin-matches-table');
+  if (!el) return;
+  try {
+    const snap = await getDocs(query(collection(db,'match_days'), limit(20)));
+    const rows = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>toMillis(a.matchTime)-toMillis(b.matchTime));
+    if (!rows.length) { el.innerHTML = emptyState('⚽','No match days','Add watch parties for the weekend.'); return; }
+    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Match</th><th>Competition</th><th>Time</th><th>Venue</th><th>Actions</th></tr></thead><tbody>${rows.map(m=>`
+      <tr><td><strong>${escapeHTML(m.homeTeam||'Home')} vs ${escapeHTML(m.awayTeam||'Away')}</strong></td><td>${escapeHTML(m.competition||'Other')}</td><td>${m.matchTime ? new Date(toMillis(m.matchTime)).toLocaleString('en-KE') : '—'}</td><td>${escapeHTML(m.venue||'—')}</td><td><button class="btn btn-danger btn-sm" onclick="adminRemoveMatch('${m.id}')">Remove</button></td></tr>`).join('')}</tbody></table></div>`;
+  } catch(e) { el.innerHTML = `<p style="color:var(--red);padding:20px">${e.message}</p>`; }
+}
+
+window.adminAddMatch = async function() {
+  await addDoc(collection(db,'match_days'), {
+    homeTeam: document.getElementById('match-home').value.trim(),
+    awayTeam: document.getElementById('match-away').value.trim(),
+    competition: document.getElementById('match-competition').value,
+    matchTime: new Date(document.getElementById('match-time').value),
+    venue: document.getElementById('match-venue').value.trim(),
+    entryFee: Number(document.getElementById('match-fee').value || 0),
+    imageUrl: document.getElementById('match-image').value.trim(),
+    contactWhatsApp: document.getElementById('match-whatsapp').value.trim(),
+    active: document.getElementById('match-active').checked,
+    createdAt: serverTimestamp()
+  });
+  toast('Match day added.','success'); loadAdminMatches();
+};
+
+window.adminRemoveMatch = async function(id) { await updateDoc(doc(db,'match_days',id), { active:false }); toast('Match day removed.','success'); loadAdminMatches(); };
+
+async function loadBroadcastHistory() {
+  const el = document.getElementById('bc-history');
+  try {
+    const snap = await getDocs(query(collection(db,'broadcasts'), orderBy('createdAt','desc'), limit(10)));
+    if (snap.empty) { el.innerHTML='<p style="color:var(--text3);font-size:.88rem">No broadcasts sent yet.</p>'; return; }
+    el.innerHTML = snap.docs.map(d=>{const b=d.data();return `
+      <div class="card" style="margin-bottom:10px;padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+          <strong style="font-family:var(--ff-head)">${b.title}</strong>
+          <span class="badge badge-blue">${b.type}</span>
+        </div>
+        <p style="font-size:.85rem;color:var(--text2)">${b.body}</p>
+        <p style="font-size:.75rem;color:var(--text3);margin-top:6px">${b.createdAt?.toDate?.().toLocaleString('en-KE')||'—'}</p>
+      </div>`;}).join('');
+  } catch(e) {}
+}
+
+window.adminDelete = async function(listingId) {
+  showConfirm('Delete Listing', 'This will remove the listing from the platform. Sellers will not be notified.', async () => {
+    await updateDoc(doc(db,'listings',listingId), { status:'deleted' });
+    toast('Listing deleted.','success');
+    loadAdminListings();
+  });
+};
+
+window.approveListing = async function(listingId, sellerPhone='', title='') {
+  await updateDoc(doc(db,'listings',listingId), { status:'active', reviewedAt:serverTimestamp(), reviewedBy:currentUser?.uid || '' });
+  toast('Listing approved.','success');
+  if (sellerPhone) window.open(waLink(sellerPhone, `${title} has been approved on MNUC Market`), '_blank');
+  loadAdminListings(); loadOverview();
+};
+
+window.rejectListing = async function(listingId) {
+  const rejectedReason = prompt('Reason for rejection?') || 'Does not meet marketplace guidelines.';
+  await updateDoc(doc(db,'listings',listingId), { status:'rejected', rejectedReason, reviewedAt:serverTimestamp(), reviewedBy:currentUser?.uid || '' });
+  toast('Listing rejected.','success');
+  loadAdminListings(); loadOverview();
+};
+// CODEX FIX: Adds admin approve/reject actions for pending listings.
+
+window.adminPromote = async function(listingId) {
+  await updateDoc(doc(db,'listings',listingId), { promoted:true, promotedUntil: Date.now()+7*24*3600*1000 });
+  toast('Listing promoted!','success');
+  loadAdminListings();
+};
+
+window.banUser = async function(uid) {
+  showConfirm('Ban User', 'This will delete all their listings. This action is permanent.', async () => {
+    await updateDoc(doc(db,'users',uid), { banned:true });
+    toast('User banned.','success');
+    loadAdminUsers();
+  });
+};
+
+window.dismissReport = async function(reportId) {
+  await deleteDoc(doc(db,'reports',reportId));
+  toast('Report dismissed.','success');
+  loadReports();
+};
+
+window.sendBroadcast = async function() {
+  const title = document.getElementById('bc-title').value.trim();
+  const body  = document.getElementById('bc-body').value.trim();
+  const type  = document.getElementById('bc-type').value;
+  if (!title||!body) { toast('Fill in title and message.','error'); return; }
+  await addDoc(collection(db,'broadcasts'), { title, body, type, createdAt:serverTimestamp() });
+  toast('Broadcast sent!','success');
+  document.getElementById('bc-title').value='';
+  document.getElementById('bc-body').value='';
+  loadBroadcastHistory();
+};
+
+function showConfirm(title, body, onConfirm) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-body').textContent  = body;
+  document.getElementById('confirm-modal').classList.remove('hidden');
+  document.getElementById('confirm-yes').onclick = async () => {
+    document.getElementById('confirm-modal').classList.add('hidden');
+    await onConfirm();
+  };
+}
+
+window.showAdminTab = function(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('[id^=asl-]').forEach(l=>l.classList.remove('active'));
+  document.getElementById(`atab-${tab}`)?.classList.add('active');
+  document.getElementById(`asl-${tab}`)?.classList.add('active');
+};
+</script>
+</body>
+</html>
+
