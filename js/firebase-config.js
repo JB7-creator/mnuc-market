@@ -9,7 +9,7 @@
 
 const FIREBASE_CONFIG = {
   apiKey:            "AIzaSyCDx6tsBebnYrIWYylQJqIqwFB6QXGv30w",
-  authDomain:        "mnuc-market.firebaseapp.com",
+  authDomain:        "mnuc-marketplace.netlify.app",
   projectId:         "mnuc-market",
   storageBucket:     "mnuc-market.firebasestorage.app",
   messagingSenderId: "101505658617",
