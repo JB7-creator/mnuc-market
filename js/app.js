@@ -256,7 +256,7 @@ function normalizeListingSellerFields(listing={}) {
     images,
     description,
     isPremiumSeller: Boolean(listing.isPremiumSeller || listing.sellerPremium),
-    sellerVerified: Boolean(listing.sellerVerified || listing.verifiedSeller),
+    sellerVerified: Boolean(listing.sellerVerified || listing.verifiedSeller || listing.verified),
     imageAttribution: listing.imageAttribution || 'Fallback marketplace images are optimized remote web images. Replace with verified seller photos where possible.',
     priceSource: listing.priceSource || 'seller-provided'
   };
@@ -294,7 +294,7 @@ function sortMarketplaceListings(listings=[]) {
 function sellerTrustBadges(listing={}) {
   const badges = [];
   if (listing.isPremiumSeller) badges.push('<span class="badge badge-purple">Premium Seller</span>');
-  if (listing.sellerVerified) badges.push('<span class="badge badge-green">Verified Student</span>');
+  if (listing.sellerVerified) badges.push('<span class="badge badge-green seller-verified-badge">Verified Seller</span>');
   return badges.join(' ');
 }
 
@@ -399,6 +399,7 @@ function injectListingJsonLd(listing={}) {
 function listingCardHTML(listing) {
   listing = normalizeListingSellerFields(listing);
   const cat  = getCat(listing.category);
+  const sellerContact = listing.sellerContact || listing.sellerPhone || '';
   const img  = listing.images?.[0]
     ? `<img class="listing-img" src="${escapeHTML(cloudinaryFetchUrl(listing.images[0], 400))}" ${responsiveImageAttrs(listing.images[0])} alt="${escapeHTML(listing.title)}" loading="lazy" decoding="async">`
     : `<div class="listing-img-placeholder">${cat.icon}</div>`;
@@ -410,8 +411,11 @@ function listingCardHTML(listing) {
   const stockBadge = listing.stock !== undefined
     ? `<span class="badge ${Number(listing.stock) > 0 ? 'badge-green' : 'badge-red'}">${Number(listing.stock) > 0 ? `${Number(listing.stock)} in stock` : 'Out of stock'}</span>` : '';
   const skuLine = listing.sku ? `<div style="margin-top:6px;color:var(--text3);font-size:.68rem;font-weight:800">SKU ${escapeHTML(listing.sku)}</div>` : '';
+  const whatsappAction = sellerContact
+    ? `<a class="btn btn-wa btn-sm listing-wa-btn" href="${waLink(sellerContact, listing.title)}" target="_blank" rel="noreferrer" onclick="event.stopPropagation()">WhatsApp Seller</a>`
+    : '';
   return `
-  <div class="listing-card" onclick="navigate('listing.html',{id:'${escapeHTML(listing.id)}'})">
+  <div class="listing-card" role="link" tabindex="0" onclick="navigate('listing.html',{id:'${escapeHTML(listing.id)}'})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigate('listing.html',{id:'${escapeHTML(listing.id)}'})}">
     <div style="position:relative">${img}${promo}</div>
     <div class="listing-body">
       <div class="listing-cat">${cat.icon} ${cat.name}</div>
@@ -424,8 +428,9 @@ function listingCardHTML(listing) {
           <div class="seller-avatar-sm">${initials(listing.sellerName||'?')}</div>
           <span>${escapeHTML(listing.sellerName?.split(' ')[0]||'Seller')}</span>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${sellerTrustBadges(listing)}${stockBadge}${condBadge}</div>
+        <div class="listing-badges">${sellerTrustBadges(listing)}${stockBadge}${condBadge}</div>
       </div>
+      ${whatsappAction}
     </div>
   </div>`;
 }
@@ -435,6 +440,8 @@ function listingCardHTML(listing) {
 function renderNavbar(user) {
   const nav = document.getElementById('navbar');
   if (!nav) return;
+  const dashboardLabel = user ? 'Dashboard' : 'Login';
+  const dashboardHref = user ? 'dashboard.html' : 'login.html';
   const authArea = user
     ? `<div class="nav-avatar" id="nav-avatar-btn" title="${user.displayName||user.email}">${initials(user.displayName||user.email)}</div>`
     : `<a href="login.html" class="btn btn-secondary btn-sm">Login</a>
@@ -469,7 +476,33 @@ function renderNavbar(user) {
         </div>` : ''}
       </div>
     </div>
+    <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="mobile-nav-drawer" aria-expanded="false">☰</button>
   </div>`;
+  if (!document.getElementById('mobile-nav-overlay')) {
+    const overlay = document.createElement('div');
+    overlay.id = 'mobile-nav-overlay';
+    overlay.className = 'mobile-nav-overlay';
+    overlay.innerHTML = `
+      <aside class="mobile-nav-drawer" id="mobile-nav-drawer" aria-hidden="true">
+        <button class="mobile-nav-close" id="mobile-nav-close" type="button" aria-label="Close navigation menu">×</button>
+        <nav class="mobile-nav-links" aria-label="Mobile navigation">
+          <a href="index.html">Home</a>
+          <a href="browse.html">Browse</a>
+          <a href="events.html">Events</a>
+          <a href="deals.html">Deals</a>
+          <a href="post.html">Post Listing</a>
+          <a href="${dashboardHref}" id="mobile-auth-link">${dashboardLabel}</a>
+        </nav>
+      </aside>`;
+    document.body.appendChild(overlay);
+  } else {
+    const authLink = document.getElementById('mobile-auth-link');
+    if (authLink) {
+      authLink.href = dashboardHref;
+      authLink.textContent = dashboardLabel;
+    }
+  }
+  setupMobileNavDrawer();
   if (user) {
     addAdminNavLinkIfNeeded(user);
     document.getElementById('nav-avatar-btn')?.addEventListener('click', () => {
@@ -480,6 +513,40 @@ function renderNavbar(user) {
         document.getElementById('nav-dropdown')?.classList.add('hidden');
     });
   }
+}
+
+function setupMobileNavDrawer() {
+  const toggle = document.getElementById('mobile-menu-toggle');
+  const overlay = document.getElementById('mobile-nav-overlay');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  const close = document.getElementById('mobile-nav-close');
+  if (!toggle || !overlay || !drawer || toggle.dataset.bound === '1') return;
+
+  const closeDrawer = () => {
+    overlay.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    toggle.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('mobile-nav-open');
+    toggle.focus();
+  };
+  const openDrawer = () => {
+    overlay.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    toggle.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('mobile-nav-open');
+    close?.focus();
+  };
+
+  toggle.addEventListener('click', openDrawer);
+  close?.addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeDrawer();
+  });
+  overlay.querySelectorAll('a').forEach(link => link.addEventListener('click', closeDrawer));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  toggle.dataset.bound = '1';
 }
 
 async function addAdminNavLinkIfNeeded(user) {
@@ -613,12 +680,22 @@ function createCookieConsentBar() {
       <button class="btn btn-primary btn-sm" type="button">Accept</button>
       <a class="btn btn-ghost btn-sm" href="privacy.html">Privacy Policy</a>
     </div>`;
+  const updateCookieOffset = () => {
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      document.documentElement.style.setProperty('--cookie-offset', `${bar.offsetHeight}px`);
+    } else {
+      document.documentElement.style.setProperty('--cookie-offset', '0px');
+    }
+  };
   bar.querySelector('button').addEventListener('click', () => {
     localStorage.setItem('cookie_consent', 'accepted');
+    document.documentElement.style.setProperty('--cookie-offset', '0px');
     bar.classList.add('is-hiding');
     setTimeout(() => bar.remove(), 240);
   });
   document.body.prepend(bar);
+  updateCookieOffset();
+  window.addEventListener('resize', updateCookieOffset, { passive: true });
 }
 
 function createWhatsAppFloat() {
