@@ -125,6 +125,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 let products = [];
 let selectedFiles = [null, null, null, null];
+let remoteImageUrls = ['', '', '', ''];
 let existingImages = [];
 
 window.doLogout = async () => { await auth.signOut(); window.location.href = 'login.html'; };
@@ -148,9 +149,11 @@ function initForm() {
         <input class="form-input" type="file" accept="image/*" data-image-index="${i}">
         <img class="product-preview-thumb" id="preview-${i}" alt="">
       </div>
+      <input class="form-input mt-1" type="url" placeholder="Or paste authorized online image URL" data-image-url-index="${i}">
       <div class="upload-progress" id="upload-status-${i}"></div>
     </div>`).join('');
   document.querySelectorAll('[data-image-index]').forEach(input => input.addEventListener('change', handleImageSelect));
+  document.querySelectorAll('[data-image-url-index]').forEach(input => input.addEventListener('input', handleRemoteImageUrl));
   document.getElementById('buying-price').addEventListener('input', updateSellingPreview);
   document.getElementById('product-description').addEventListener('input', e => document.getElementById('desc-count').textContent = `${e.target.value.length}/300`);
   document.getElementById('product-search').addEventListener('input', renderProductsTable);
@@ -167,6 +170,15 @@ function handleImageSelect(e) {
   const preview = document.getElementById(`preview-${index}`);
   preview.src = URL.createObjectURL(file);
   document.getElementById(`upload-status-${index}`).textContent = 'Ready to upload';
+}
+
+function handleRemoteImageUrl(e) {
+  const index = Number(e.target.dataset.imageUrlIndex);
+  const url = e.target.value.trim();
+  remoteImageUrls[index] = url;
+  if (!url) return;
+  document.getElementById(`preview-${index}`).src = url;
+  document.getElementById(`upload-status-${index}`).textContent = 'Online image URL ready';
 }
 
 function sellingPrice() {
@@ -244,6 +256,12 @@ async function uploadImagesSequentially() {
   const urls = [];
   for (let i = 0; i < 4; i++) {
     const file = selectedFiles[i];
+    const remoteUrl = remoteImageUrls[i];
+    if (remoteUrl) {
+      urls[i] = remoteUrl;
+      document.getElementById(`upload-status-${i}`).textContent = `Image ${i + 1}: online URL saved`;
+      continue;
+    }
     if (!file && existingImages[i]) {
       urls[i] = existingImages[i];
       continue;
@@ -252,7 +270,7 @@ async function uploadImagesSequentially() {
     document.getElementById(`upload-status-${i}`).textContent = `Uploading image ${i + 1}...`;
     try {
       urls[i] = await uploadToCloudinary(file);
-      document.getElementById(`upload-status-${i}`).textContent = `Image ${i + 1}: ✓ Done`;
+      document.getElementById(`upload-status-${i}`).textContent = `Image ${i + 1}: Done`;
     } catch (e) {
       document.getElementById(`upload-status-${i}`).textContent = `Image ${i + 1}: upload failed`;
       if (i === 0) throw new Error('Image 1 upload failed. Please try again.');
@@ -270,8 +288,8 @@ async function saveProduct(e) {
     toast('Product name and buying price are required.', 'error');
     return;
   }
-  if (!selectedFiles[0] && !existingImages[0]) {
-    toast('Image 1 is required.', 'error');
+  if (!selectedFiles[0] && !remoteImageUrls[0] && !existingImages[0]) {
+    toast('Image 1 file or online image URL is required.', 'error');
     return;
   }
   const submit = document.getElementById('product-submit');
@@ -295,7 +313,7 @@ async function saveProduct(e) {
     };
     if (id) await updateDoc(doc(db, 'products', id), data);
     else await addDoc(collection(db, 'products'), { ...data, sold: 0, createdAt: serverTimestamp() });
-    toast(id ? '✓ Product updated.' : '✓ Product added! It is now live on shop.html', 'success');
+    toast(id ? 'Product updated.' : 'Product added! It is now live on shop.html', 'success');
     resetForm();
     loadProducts();
   } catch (err) {
@@ -321,8 +339,10 @@ window.editProduct = function(id) {
   document.getElementById('product-active').checked = p.active;
   existingImages = [...p.images];
   selectedFiles = [null, null, null, null];
+  remoteImageUrls = ['', '', '', ''];
   for (let i = 0; i < 4; i++) {
     document.querySelector(`[data-image-index="${i}"]`).value = '';
+    document.querySelector(`[data-image-url-index="${i}"]`).value = '';
     document.getElementById(`preview-${i}`).src = p.images[i] || '';
     document.getElementById(`upload-status-${i}`).textContent = p.images[i] ? 'Existing image' : '';
   }
@@ -359,8 +379,10 @@ function resetForm() {
   document.getElementById('product-cancel').classList.add('hidden');
   document.getElementById('form-mode-label').textContent = 'Create a live JBEE Store product.';
   selectedFiles = [null, null, null, null];
+  remoteImageUrls = ['', '', '', ''];
   existingImages = [];
   for (let i = 0; i < 4; i++) {
+    document.querySelector(`[data-image-url-index="${i}"]`).value = '';
     document.getElementById(`preview-${i}`).removeAttribute('src');
     document.getElementById(`upload-status-${i}`).textContent = '';
   }
