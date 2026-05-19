@@ -213,7 +213,7 @@
 <script type="module" defer>
 import { initializeApp }   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, query, where, orderBy, limit, getDocs, doc, getDoc, updateDoc, deleteDoc, addDoc, serverTimestamp }
+import { getFirestore, collection, query, where, orderBy, limit, getDocs, doc, getDoc, updateDoc, deleteDoc, addDoc, serverTimestamp, setDoc }
                            from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const app  = initializeApp(FIREBASE_CONFIG);
@@ -427,7 +427,9 @@ document.getElementById('save-profile-btn').onclick = async () => {
   const btn = document.getElementById('save-profile-btn');
   btn.disabled=true; btn.textContent='Saving…';
   try {
-    await updateDoc(doc(db,'users',currentUser.uid), {
+    await setDoc(doc(db,'users',currentUser.uid), {
+      uid: currentUser.uid,
+      email: currentUser.email || '',
       name:      document.getElementById('p-name').value.trim(),
       phone:     document.getElementById('p-phone').value.trim(),
       course:    document.getElementById('p-course').value,
@@ -436,7 +438,8 @@ document.getElementById('save-profile-btn').onclick = async () => {
       studentId: document.getElementById('p-studentid').value.trim().toUpperCase(),
       hostel:    document.getElementById('p-hostel').value.trim(),
       emailNotifications: document.getElementById('p-email-notifications').checked,
-    });
+      updatedAt: serverTimestamp()
+    }, { merge: true });
     currentProfile = {
       ...currentProfile,
       name: document.getElementById('p-name').value.trim(),

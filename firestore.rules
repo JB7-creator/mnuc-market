@@ -8,9 +8,18 @@ service cloud.firestore {
     // Helper functions
     function isLoggedIn() { return request.auth != null; }
     function isOwner(uid) { return isLoggedIn() && request.auth.uid == uid; }
+    function isJbeeAdminEmail() {
+      return isLoggedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'info@jbeecreations.co.ke'
+        ];
+    }
     function isAdmin() {
-      return isLoggedIn() &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return isJbeeAdminEmail() || (
+        isLoggedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
     }
     function hasAdminUserFields() {
       return request.resource.data.keys().hasAny([

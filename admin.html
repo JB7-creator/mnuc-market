@@ -394,7 +394,8 @@ onAuthStateChanged(auth, async u => {
   if (u) {
     try {
       const userSnap = await getDoc(doc(db, 'users', u.uid));
-      adminAllowed = userSnap.exists() && userSnap.data().role === 'admin';
+      adminAllowed = (u.email || '').toLowerCase() === 'info@jbeecreations.co.ke'
+        || (userSnap.exists() && userSnap.data().role === 'admin');
     } catch (e) {
       console.error('Admin role check failed', e);
     }
