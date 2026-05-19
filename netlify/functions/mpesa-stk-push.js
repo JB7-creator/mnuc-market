@@ -25,8 +25,8 @@ function envValue(key, fallback = '') {
   return String(raw).trim().replace(/,$/, '').replace(/^['"]|['"]$/g, '');
 }
 
-function initFirebase() {
-  if (admin.apps.length) return admin.firestore();
+function initFirebaseApp() {
+  if (admin.apps.length) return admin.apps[0];
   const projectId = envValue('FIREBASE_PROJECT_ID', 'mnuc-market');
   const saJson    = envValue('FIREBASE_SERVICE_ACCOUNT_JSON');
   const saB64     = envValue('FIREBASE_SERVICE_ACCOUNT_BASE64');
@@ -34,8 +34,50 @@ function initFirebase() {
   if (saJson)    opts.credential = admin.credential.cert(JSON.parse(saJson));
   else if (saB64) opts.credential = admin.credential.cert(JSON.parse(Buffer.from(saB64, 'base64').toString()));
   else           opts.credential = admin.credential.applicationDefault();
-  admin.initializeApp(opts);
+  return admin.initializeApp(opts);
+}
+
+function initFirebase() {
+  initFirebaseApp();
   return admin.firestore();
+}
+
+async function requireUser(event) {
+  const authHeader = event.headers.authorization || event.headers.Authorization || '';
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  if (!match) throw Object.assign(new Error('Login required.'), { statusCode: 401 });
+  try {
+    initFirebaseApp();
+    return await admin.auth().verifyIdToken(match[1]);
+  } catch (error) {
+    throw Object.assign(new Error('Invalid login token.'), { statusCode: 401 });
+  }
+}
+
+async function expectedPayment(db, { paymentType, listingId, uid, requestedAmount }) {
+  if (paymentType === 'listing_fee') return { amount: 50, listingId };
+  if (paymentType === 'promotion') return { amount: 200, listingId };
+  if (paymentType === 'premium') return { amount: 200, listingId: `premium-${uid}` };
+  if (paymentType === 'ticket') {
+    const eventSnap = await db.collection('events').doc(String(listingId || '')).get();
+    if (!eventSnap.exists) throw Object.assign(new Error('Event not found.'), { statusCode: 404 });
+    return { amount: Math.ceil(Number(eventSnap.data().price || 0)), listingId };
+  }
+  if (paymentType === 'viewing_deposit' || paymentType === 'deposit') {
+    const listingSnap = await db.collection('listings').doc(String(listingId || '')).get();
+    if (!listingSnap.exists) throw Object.assign(new Error('Listing not found.'), { statusCode: 404 });
+    return { amount: 200, listingId, sellerId: listingSnap.data().sellerId || '' };
+  }
+  if (paymentType === 'purchase') {
+    const listingSnap = await db.collection('listings').doc(String(listingId || '')).get();
+    if (!listingSnap.exists) throw Object.assign(new Error('Listing not found.'), { statusCode: 404 });
+    const listing = listingSnap.data();
+    if (listing.status && !['active', 'approved'].includes(listing.status)) {
+      throw Object.assign(new Error('This listing is not available for payment.'), { statusCode: 400 });
+    }
+    return { amount: Math.ceil(Number(listing.price || 0)), listingId };
+  }
+  throw Object.assign(new Error('Unsupported payment type.'), { statusCode: 400 });
 }
 
 function formatPhone(phone) {
@@ -72,16 +114,23 @@ exports.handler = async (event) => {
   try { body = JSON.parse(event.body || '{}'); }
   catch { return json(400, { error: 'Invalid JSON body' }); }
 
-  const { phone, amount, listingId, paymentType = 'listing_fee', userId = '' } = body;
+  let user;
+  try { user = await requireUser(event); }
+  catch (error) { return json(error.statusCode || 401, { error: error.message }); }
+
+  const { phone, amount, listingId, paymentType = 'listing_fee' } = body;
   if (!phone)     return json(400, { error: 'phone is required' });
-  if (!amount)    return json(400, { error: 'amount is required' });
   if (!listingId) return json(400, { error: 'listingId is required' });
 
   const formattedPhone = formatPhone(phone);
   if (!/^254[71]\d{8}$/.test(formattedPhone))
     return json(400, { error: `Invalid phone number: ${formattedPhone}. Use format 07XXXXXXXX or 01XXXXXXXX` });
 
-  const parsedAmount = Math.ceil(Number(amount));
+  const db = initFirebase();
+  let payment;
+  try { payment = await expectedPayment(db, { paymentType, listingId, uid: user.uid, requestedAmount: amount }); }
+  catch (error) { return json(error.statusCode || 400, { error: error.message }); }
+  const parsedAmount = Math.ceil(Number(payment.amount));
   if (!Number.isFinite(parsedAmount) || parsedAmount < 1)
     return json(400, { error: 'Amount must be a positive number (min KES 1)' });
 
@@ -115,7 +164,7 @@ exports.handler = async (event) => {
         PartyB: SHORTCODE,
         PhoneNumber: formattedPhone,
         CallBackURL: CALLBACK_URL,
-        AccountReference: `MNUC-${String(listingId).replace(/[^a-zA-Z0-9]/g,'').slice(0,8).toUpperCase()}`,
+        AccountReference: `MNUC-${String(payment.listingId).replace(/[^a-zA-Z0-9]/g,'').slice(0,8).toUpperCase()}`,
         TransactionDesc: descMap[paymentType] || 'MNUC Market'
       })
     });
@@ -128,20 +177,49 @@ exports.handler = async (event) => {
 
     // Step 3: Write PENDING transaction to Firestore so callback can match it
     try {
-      const db = initFirebase();
+      const checkoutRequestId = stkData.CheckoutRequestID;
       await db.collection('transactions').add({
         type: paymentType,
         amount: parsedAmount,
         currency: 'KES',
         phone: formattedPhone,
-        listingId,
-        userId,
+        listingId: payment.listingId,
+        userId: user.uid,
+        userEmail: user.email || '',
         method: 'mpesa',
         status: 'pending',
-        checkoutRequestId: stkData.CheckoutRequestID,
+        checkoutRequestId,
         merchantRequestId: stkData.MerchantRequestID || '',
         createdAt: admin.firestore.FieldValue.serverTimestamp()
       });
+      if (paymentType === 'ticket') {
+        const ticketId = `MNUC-${String(payment.listingId).slice(0,4).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
+        await db.collection('tickets').add({
+          eventId: payment.listingId,
+          userId: user.uid,
+          userEmail: user.email || '',
+          ticketId,
+          amount: parsedAmount,
+          platformCommission: parsedAmount * 0.10,
+          status: 'pending_payment',
+          checkoutRequestId,
+          createdAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+        stkData.ticketId = ticketId;
+      }
+      if (paymentType === 'viewing_deposit' || paymentType === 'deposit') {
+        await db.collection('bookings').add({
+          listingId: payment.listingId,
+          sellerId: payment.sellerId || '',
+          userId: user.uid,
+          userEmail: user.email || '',
+          amount: parsedAmount,
+          platformFee: 50,
+          status: 'pending_payment',
+          checkoutRequestId,
+          createdAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+      }
     } catch (fsErr) {
       // Log but don't fail — STK was sent, callback will still fire
       console.warn('[STK] Firestore pending tx write failed:', fsErr.message);
@@ -152,6 +230,7 @@ exports.handler = async (event) => {
       ok: true,
       checkoutRequestId: stkData.CheckoutRequestID,
       merchantRequestId: stkData.MerchantRequestID,
+      ticketId: stkData.ticketId || null,
       message: `M-Pesa prompt sent to ${formattedPhone}. Enter your PIN to complete.`
     });
 

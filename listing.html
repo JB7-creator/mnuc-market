@@ -148,7 +148,7 @@ async function loadListing() {
         if (sellerSnap.exists()) {
           const seller = sellerSnap.data();
           listing.sellerVerified = Boolean(seller.verified);
-          listing.isPremiumSeller = Boolean(seller.premium && (!seller.premiumUntil || isFutureTimestamp(seller.premiumUntil)));
+          listing.isPremiumSeller = Boolean((seller.premium || seller.isPremiumSeller) && (!seller.premiumUntil || isFutureTimestamp(seller.premiumUntil)));
           listing.sellerBio = seller.bio || listing.sellerBio;
           listing.sellerCourse = seller.course || listing.sellerCourse;
           listing.sellerYear = seller.year || listing.sellerYear;
@@ -399,13 +399,13 @@ window.submitPayment = async function() {
   status.textContent = 'Starting payment...';
 
   try {
+    const token = await currentUser.getIdToken();
     if (selectedPaymentMethod === 'stripe') {
       const res = await fetch('/.netlify/functions/create-checkout-session', {
         method:'POST',
-        headers:{'Content-Type':'application/json'},
+        headers:{'Content-Type':'application/json', Authorization: `Bearer ${token}`},
         body: JSON.stringify({
           listingId: listing.id,
-          buyerId: currentUser.uid,
           amount,
           currency: 'KES',
           paymentType: paymentMode
@@ -421,18 +421,14 @@ window.submitPayment = async function() {
     if (!phone) throw new Error('Enter the M-Pesa phone number.');
     const res = await fetch('/.netlify/functions/mpesa-stk-push', {
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'application/json', Authorization: `Bearer ${token}`},
       body: JSON.stringify({ phone, amount, listingId: listing.id, paymentType: paymentMode === 'promotion' ? 'promotion' : 'purchase', userId: currentUser.uid })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'M-Pesa request failed.');
-    if (paymentMode === 'promotion') {
-      await updateDoc(doc(db,'listings',listing.id), { promoted:true, promotedUntil: Date.now()+7*24*3600*1000 });
-      listing.promoted = true;
-      listing.promotedUntil = Date.now()+7*24*3600*1000;
-      renderListing(document.getElementById('listing-page'), listing);
-    }
-    status.textContent = 'STK push sent. Complete payment on your phone.';
+    status.textContent = paymentMode === 'promotion'
+      ? 'STK push sent. Promotion activates after payment confirmation.'
+      : 'STK push sent. Complete payment on your phone.';
     toast('STK push sent. Complete payment on your phone.','success');
   } catch(e) {
     status.textContent = e.message;
@@ -448,24 +444,15 @@ window.payViewingDeposit = async function() {
   const phone = prompt('M-Pesa phone for the KES 200 viewing deposit');
   if (!phone) return;
   try {
+    const token = await currentUser.getIdToken();
     const res = await fetch('/.netlify/functions/mpesa-stk-push', {
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'application/json', Authorization: `Bearer ${token}`},
       body: JSON.stringify({ phone, amount: 200, listingId: listing.id, paymentType: 'viewing_deposit', userId: currentUser.uid })
     });
     const data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || 'Viewing deposit STK failed.');
-    await addDoc(collection(db,'bookings'), {
-      listingId: listing.id,
-      sellerId: listing.sellerId,
-      userId: currentUser.uid,
-      amount: 200,
-      platformFee: 50,
-      status: 'pending_payment',
-      checkoutRequestId: data.checkoutRequestId || null,
-      createdAt: serverTimestamp()
-    });
-    toast('Viewing deposit STK sent.', 'success');
+    toast('Viewing deposit STK sent. Booking activates after payment confirmation.', 'success');
   } catch(e) {
     toast(e.message, 'error');
   }

@@ -7,8 +7,8 @@ function envValue(key, fallback='') {
   return String(raw).trim().replace(/,$/, '').replace(/^['"]|['"]$/g, '');
 }
 
-function initFirebaseAdmin() {
-  if (admin.apps.length) return admin.firestore();
+function initFirebaseApp() {
+  if (admin.apps.length) return admin.apps[0];
 
   const projectId = envValue('FIREBASE_PROJECT_ID', 'mnuc-market');
   const serviceAccountJson = envValue('FIREBASE_SERVICE_ACCOUNT_JSON');
@@ -28,8 +28,24 @@ function initFirebaseAdmin() {
   }
   // CODEX FIX: Supports Netlify Firebase service-account secrets instead of local-only credential files.
 
-  admin.initializeApp(options);
+  return admin.initializeApp(options);
+}
+
+function initFirebaseAdmin() {
+  initFirebaseApp();
   return admin.firestore();
+}
+
+async function requireUser(event) {
+  const authHeader = event.headers.authorization || event.headers.Authorization || '';
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  if (!match) throw Object.assign(new Error('Login required.'), { statusCode: 401 });
+  try {
+    initFirebaseApp();
+    return await admin.auth().verifyIdToken(match[1]);
+  } catch (error) {
+    throw Object.assign(new Error('Invalid login token.'), { statusCode: 401 });
+  }
 }
 
 function json(statusCode, body) {
@@ -53,14 +69,26 @@ exports.handler = async (event) => {
   if (!secret) return json(500, { error: 'STRIPE_SECRET_KEY is not configured. Use a Stripe test key for sandbox checkout.' });
 
   try {
+    let user;
+    try { user = await requireUser(event); }
+    catch (error) { return json(error.statusCode || 401, { error: error.message }); }
     const payload = JSON.parse(event.body || '{}');
-    const { listingId, buyerId, paymentType='purchase' } = payload;
-    const amount = Number(payload.amount);
-    const currency = String(payload.currency || 'KES').toUpperCase();
+    const { listingId, paymentType='purchase' } = payload;
+    const currency = 'KES';
 
-    if (!listingId || !buyerId || !Number.isFinite(amount) || amount <= 0) {
-      return json(400, { error: 'listingId, buyerId, and positive amount are required.' });
+    if (!listingId) {
+      return json(400, { error: 'listingId is required.' });
     }
+
+    const db = initFirebaseAdmin();
+    const listingSnap = await db.collection('listings').doc(String(listingId)).get();
+    if (!listingSnap.exists) return json(404, { error: 'Listing not found.' });
+    const listing = listingSnap.data();
+    if (listing.status && !['active', 'approved'].includes(listing.status)) {
+      return json(400, { error: 'This listing is not available for checkout.' });
+    }
+    const amount = paymentType === 'promotion' ? 200 : Number(listing.price || 0);
+    if (!Number.isFinite(amount) || amount <= 0) return json(400, { error: 'Invalid listing amount.' });
 
     const stripe = Stripe(secret);
     const origin = event.headers.origin || process.env.URL || 'http://localhost:8888';
@@ -78,16 +106,16 @@ exports.handler = async (event) => {
           }
         }
       }],
-      metadata: { listingId, buyerId, paymentType, sandbox: 'true' },
+      metadata: { listingId, buyerId: user.uid, paymentType, sandbox: 'true' },
       success_url: `${origin}/listing.html?id=${encodeURIComponent(listingId)}&payment=success`,
       cancel_url: `${origin}/listing.html?id=${encodeURIComponent(listingId)}&payment=cancelled`
     });
 
     try {
-      const db = initFirebaseAdmin();
       await db.collection('payments').add({
         listingId,
-        userId: buyerId,
+        userId: user.uid,
+        userEmail: user.email || '',
         amount,
         currency,
         method: 'stripe',

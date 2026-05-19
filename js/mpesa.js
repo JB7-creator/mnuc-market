@@ -80,10 +80,22 @@ const MpesaPay = (() => {
   }
 
   // ── Send STK Push ─────────────────────────────────────────────────────────
+  async function currentAuthToken() {
+    const [{ getApps }, { getAuth }] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js')
+    ]);
+    const app = getApps()[0];
+    const user = app ? getAuth(app).currentUser : null;
+    if (!user) throw new Error('Login required.');
+    return user.getIdToken();
+  }
+
   async function sendSTKPush({ phone, amount, listingId, paymentType, userId }) {
+    const token = await currentAuthToken();
     const res  = await fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ phone, amount, listingId, paymentType, userId })
     });
     const data = await res.json();

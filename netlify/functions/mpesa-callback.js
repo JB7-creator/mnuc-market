@@ -9,6 +9,7 @@
  */
 
 const admin = require('firebase-admin');
+const fetch = require('node-fetch');
 
 function envValue(key, fallback = '') {
   const raw = process.env[key];
@@ -27,6 +28,38 @@ function initFirebase() {
   else            opts.credential = admin.credential.applicationDefault();
   admin.initializeApp(opts);
   return admin.firestore();
+}
+
+async function verifyDarajaCheckout(checkoutRequestId) {
+  const consumerKey = envValue('MPESA_CONSUMER_KEY');
+  const consumerSecret = envValue('MPESA_CONSUMER_SECRET');
+  const shortcode = envValue('MPESA_SHORTCODE', '174379');
+  const passkey = envValue('MPESA_PASSKEY');
+  const isProd = envValue('MPESA_ENV') === 'production';
+  const base = isProd ? 'https://api.safaricom.co.ke' : 'https://sandbox.safaricom.co.ke';
+  if (!consumerKey || !consumerSecret || !passkey || !checkoutRequestId) return false;
+
+  const auth = Buffer.from(`${consumerKey}:${consumerSecret}`).toString('base64');
+  const tokenRes = await fetch(`${base}/oauth/v1/generate?grant_type=client_credentials`, {
+    headers: { Authorization: `Basic ${auth}` }
+  });
+  const tokenData = await tokenRes.json();
+  if (!tokenRes.ok || !tokenData.access_token) return false;
+
+  const timestamp = new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14);
+  const password = Buffer.from(`${shortcode}${passkey}${timestamp}`).toString('base64');
+  const queryRes = await fetch(`${base}/mpesa/stkpushquery/v1/query`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${tokenData.access_token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      BusinessShortCode: shortcode,
+      Password: password,
+      Timestamp: timestamp,
+      CheckoutRequestID: checkoutRequestId
+    })
+  });
+  const queryData = await queryRes.json();
+  return queryRes.ok && String(queryData.ResultCode) === '0';
 }
 
 exports.handler = async (event) => {
@@ -89,6 +122,23 @@ exports.handler = async (event) => {
 
     const txRef  = txSnap.docs[0].ref;
     const txData = txSnap.docs[0].data();
+    const paidAmount = meta.Amount ? Number(meta.Amount) : null;
+    const paidPhone = meta.PhoneNumber ? String(meta.PhoneNumber) : null;
+
+    if (txData.status === 'completed') return DARAJA_OK;
+    if (paidAmount !== Number(txData.amount || 0)) {
+      console.warn('[Callback] Amount mismatch:', { checkoutRequestId, expected: txData.amount, paidAmount });
+      return DARAJA_OK;
+    }
+    if (paidPhone && String(txData.phone || '') !== paidPhone) {
+      console.warn('[Callback] Phone mismatch:', { checkoutRequestId, expected: txData.phone, paidPhone });
+      return DARAJA_OK;
+    }
+    const darajaVerified = await verifyDarajaCheckout(checkoutRequestId);
+    if (!darajaVerified) {
+      console.warn('[Callback] Daraja verification failed; refusing to complete transaction:', checkoutRequestId);
+      return DARAJA_OK;
+    }
 
     // 3. Mark transaction as completed
     await txRef.update({
@@ -126,6 +176,36 @@ exports.handler = async (event) => {
         premiumUntil
       });
       console.log(`[Callback] User ${userId} → premium for 30 days`);
+    }
+
+    if (payType === 'ticket') {
+      const ticketSnap = await db.collection('tickets')
+        .where('checkoutRequestId', '==', checkoutRequestId)
+        .limit(1)
+        .get();
+      if (!ticketSnap.empty) {
+        await ticketSnap.docs[0].ref.update({
+          status: 'paid',
+          paidAt: admin.firestore.FieldValue.serverTimestamp(),
+          mpesaReceiptNumber: meta.MpesaReceiptNumber || null
+        });
+        console.log(`[Callback] Ticket ${ticketSnap.docs[0].id} paid`);
+      }
+    }
+
+    if (payType === 'viewing_deposit' || payType === 'deposit') {
+      const bookingSnap = await db.collection('bookings')
+        .where('checkoutRequestId', '==', checkoutRequestId)
+        .limit(1)
+        .get();
+      if (!bookingSnap.empty) {
+        await bookingSnap.docs[0].ref.update({
+          status: 'paid',
+          paidAt: admin.firestore.FieldValue.serverTimestamp(),
+          mpesaReceiptNumber: meta.MpesaReceiptNumber || null
+        });
+        console.log(`[Callback] Booking ${bookingSnap.docs[0].id} paid`);
+      }
     }
 
   } catch (err) {

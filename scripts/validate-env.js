@@ -1,4 +1,12 @@
-const required = ['MPESA_CONSUMER_KEY', 'MPESA_CONSUMER_SECRET', 'MPESA_PASSKEY', 'STRIPE_SECRET_KEY'];
+const required = [
+  'MPESA_CONSUMER_KEY',
+  'MPESA_CONSUMER_SECRET',
+  'MPESA_PASSKEY',
+  'STRIPE_SECRET_KEY',
+  'CLOUDINARY_CLOUD_NAME',
+  'CLOUDINARY_API_KEY',
+  'CLOUDINARY_API_SECRET'
+];
 const missing = required.filter(key => !String(process.env[key] || '').trim());
 const hasFirebaseAdminSecret = [
   'FIREBASE_SERVICE_ACCOUNT_JSON',

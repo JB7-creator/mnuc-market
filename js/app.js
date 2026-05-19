@@ -543,6 +543,17 @@ function cloudinaryFetchUrl(url='', width=400) {
 }
 // CODEX FIX: Applies Cloudinary fetch optimization to remote listing images.
 
+async function currentAuthToken() {
+  const [{ getApps }, { getAuth }] = await Promise.all([
+    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js')
+  ]);
+  const app = getApps()[0];
+  const user = app ? getAuth(app).currentUser : null;
+  if (!user) throw new Error('Login required.');
+  return user.getIdToken();
+}
+
 function listingActionHTML(listing={}, viewer=null) {
   const isOwner = Boolean(viewer?.uid && listing?.sellerId && viewer.uid === listing.sellerId);
   if (isOwner) {
@@ -1001,13 +1012,25 @@ async function uploadToCloudinary(file) {
     return null;
   }
   const compressed = await compressImage(file, 1600, 0.82);
+  const token = await currentAuthToken();
+  const sigRes = await fetch('/.netlify/functions/cloudinary-signature', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  const sig = await sigRes.json().catch(() => ({}));
+  if (!sigRes.ok) throw new Error(sig.error || 'Secure image upload is not configured.');
+
   const fd = new FormData();
   fd.append('file', compressed);
-  fd.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
-  const res  = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`, { method:'POST', body:fd });
+  fd.append('api_key', sig.apiKey);
+  fd.append('timestamp', sig.timestamp);
+  fd.append('folder', sig.folder);
+  fd.append('transformation', sig.transformation);
+  fd.append('signature', sig.signature);
+  const res  = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName || CLOUDINARY_CONFIG.cloudName}/image/upload`, { method:'POST', body:fd });
   const data = await res.json();
   if (!data.secure_url) throw new Error(data.error?.message || 'Upload failed');
-  return buildCloudinaryUrl(data.public_id, CLOUDINARY_CONFIG.cloudName);
+  return buildCloudinaryUrl(data.public_id, sig.cloudName || CLOUDINARY_CONFIG.cloudName);
 }
 
 function buildCloudinaryUrl(publicId, cloudName, w=800, h=600) {
@@ -1037,8 +1060,9 @@ function compressImage(file, maxWidth=1600, quality=0.82) {
 // --- M-Pesa STK Push ---
 // CODEX FIX: Replaced mojibake comment divider.
 async function triggerSTKPush(phone, amount, ref, description) {
+  const token = await currentAuthToken();
   const res = await fetch(MPESA_CONFIG.stkEndpoint, {
-    method:'POST', headers:{'Content-Type':'application/json'},
+    method:'POST', headers:{'Content-Type':'application/json', Authorization: `Bearer ${token}`},
     body: JSON.stringify({ phone, amount, listingId: ref, paymentType: description || 'listing_fee' })
   });
   return res.json();

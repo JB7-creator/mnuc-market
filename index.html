@@ -835,6 +835,12 @@ async function loadFeed() {
   try {
     const snap = await getDocs(query(collection(db,'feed'), orderBy('createdAt','desc'), limit(20)));
     allFeedPosts = snap.docs.map(d=>({id:d.id,...d.data()}));
+    await Promise.all(allFeedPosts.map(async post => {
+      try {
+        const countSnap = await getCountFromServer(collection(db,'feed',post.id,'likes'));
+        post.likes = countSnap.data().count;
+      } catch(e) {}
+    }));
     renderFeed();
   } catch(e) {
     el.innerHTML = `<p style="color:var(--text2)">Could not load campus feed.</p>`;
@@ -894,7 +900,6 @@ window.likeFeed = async function(postId) {
     const existing = await getDoc(likeRef);
     if (existing.exists()) { toast('You already liked this post.', 'info'); return; }
     await setDoc(likeRef, { uid: currentUser.uid, createdAt: serverTimestamp() });
-    await updateDoc(doc(db,'feed',postId), { likes: increment(1) });
     const post = allFeedPosts.find(p=>p.id===postId);
     if (post) post.likes = Number(post.likes || 0) + 1;
     renderFeed();
@@ -938,30 +943,12 @@ paymentForm?.addEventListener('submit', async e => {
 
   const submit = document.getElementById('payment-submit');
   submit.disabled = true;
-  submit.textContent = payload.method === 'mpesa' ? 'Processing M-Pesa...' : 'Processing Card...';
-
-  try {
-    let stored = false;
-    if (currentUser) {
-      try {
-        await addDoc(collection(db, 'payments'), payload);
-        await addDoc(collection(db, 'transactions'), payload);
-        stored = true;
-      } catch (firestoreError) {
-        console.info('Payment write:', payload, firestoreError);
-        window.lastSimulatedPayment = payload;
-      }
-    } else {
-      console.info('Payment write:', payload);
-      window.lastSimulatedPayment = payload;
-    }
-
-    toast(stored ? 'Payment recorded.' : 'Payment recorded locally. Firestore write logged in console.', 'success', 5000);
-    closePaymentModal();
-  } finally {
-    submit.disabled = false;
-    submit.textContent = 'Pay via M-Pesa';
-  }
+  submit.textContent = 'Redirecting...';
+  toast('For security, payments are completed from the listing or posting flow.', 'info', 5500);
+  closePaymentModal();
+  setTimeout(() => navigate(payload.type === 'free_listing' ? 'post.html' : 'post.html#pricing'), 600);
+  submit.disabled = false;
+  submit.textContent = 'Pay via M-Pesa';
 });
 
 function openPaymentModal({ packageType, description, amount }) {

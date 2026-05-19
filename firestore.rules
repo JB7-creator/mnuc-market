@@ -25,19 +25,57 @@ service cloud.firestore {
     function hasAdminUserFields() {
       return request.resource.data.keys().hasAny([
         'role', 'verified', 'verificationStatus', 'premium', 'premiumUntil',
-        'banned', 'averageRating', 'reviewCount'
+        'isPremiumSeller', 'banned', 'averageRating', 'reviewCount'
       ]);
     }
     function changesAdminUserFields() {
       return request.resource.data.diff(resource.data).affectedKeys().hasAny([
         'role', 'verified', 'verificationStatus', 'premium', 'premiumUntil',
-        'banned', 'averageRating', 'reviewCount'
+        'isPremiumSeller', 'banned', 'averageRating', 'reviewCount'
+      ]);
+    }
+    function userVerified() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.verified == true;
+    }
+    function userPremiumSeller() {
+      let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return profile.premium == true || profile.isPremiumSeller == true;
+    }
+    function ownerListingUpdateOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'title', 'description', 'price', 'priceType', 'condition', 'category',
+        'courseUnit', 'studyYear', 'deliveryArea', 'deliveryFee',
+        'sellerPhone', 'sellerContact', 'location', 'images', 'status',
+        'updatedAt'
+      ]);
+    }
+    function ownerListingStatusChangeAllowed() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status'])
+        || request.resource.data.status in ['sold', 'deleted'];
+    }
+    function safeListingMetricIncrement() {
+      return isLoggedIn() && ((
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+        && request.resource.data.views == resource.data.views + 1
+      ) || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['contactClicks'])
+        && request.resource.data.contactClicks == resource.data.contactClicks + 1
+      ));
+    }
+    function ownerEventUpdateOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'title', 'description', 'venue', 'date', 'price', 'imageUrl', 'updatedAt'
+      ]);
+    }
+    function ownerFeedUpdateOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'text', 'category', 'updatedAt'
       ]);
     }
 
     // Users
     match /users/{userId} {
-      allow read: if isLoggedIn();
+      allow read: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) && !hasAdminUserFields();
       allow update: if isAdmin() || (isOwner(userId) && !changesAdminUserFields());
       allow delete: if isAdmin();
@@ -58,10 +96,17 @@ service cloud.firestore {
         && request.resource.data.price is number
         && request.resource.data.price >= 0
         && request.resource.data.status == 'pending'
+        && request.resource.data.promoted == false
+        && request.resource.data.sellerVerified == userVerified()
+        && request.resource.data.isPremiumSeller == userPremiumSeller()
       );
       // CODEX FIX: Forces user-created listings into pending review while preserving admin catalog writes.
-      allow update: if isLoggedIn()
-        && (resource.data.sellerId == request.auth.uid || isAdmin());
+      allow update: if isAdmin()
+        || safeListingMetricIncrement()
+        || (isLoggedIn()
+          && resource.data.sellerId == request.auth.uid
+          && ownerListingUpdateOnly()
+          && ownerListingStatusChangeAllowed());
       allow delete: if isLoggedIn()
         && (resource.data.sellerId == request.auth.uid || isAdmin());
     }
@@ -103,7 +148,7 @@ service cloud.firestore {
 
     match /bookings/{docId} {
       allow read: if isLoggedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if isLoggedIn() && request.resource.data.userId == request.auth.uid;
+      allow create: if isAdmin();
       allow update, delete: if isAdmin();
     }
     // CODEX FIX: Adds rules for partner ads, seller payouts, and accommodation booking deposits.
@@ -122,8 +167,7 @@ service cloud.firestore {
     match /transactions/{txId} {
       allow read: if isLoggedIn() &&
         (resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if isLoggedIn()
-        && request.resource.data.userId == request.auth.uid;
+      allow create: if isAdmin();
       allow update: if isAdmin();
       allow delete: if false;
     }
@@ -133,7 +177,11 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isLoggedIn()
         && request.resource.data.reviewerId == request.auth.uid
-        && request.resource.data.reviewerId != request.resource.data.sellerId;
+        && request.resource.data.reviewerId != request.resource.data.sellerId
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.listingId is string;
       allow update: if false;
       allow delete: if isAdmin();
     }
@@ -142,7 +190,9 @@ service cloud.firestore {
     match /reports/{reportId} {
       allow read: if isAdmin();
       allow create: if isLoggedIn()
-        && request.resource.data.reportedBy == request.auth.uid;
+        && request.resource.data.reportedBy == request.auth.uid
+        && request.resource.data.listingId is string
+        && request.resource.data.reason is string;
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
@@ -151,16 +201,19 @@ service cloud.firestore {
     match /events/{eventId} {
       allow read: if true;
       allow create: if isLoggedIn()
-        && request.resource.data.postedBy == request.auth.uid;
-      allow update: if isLoggedIn()
-        && (resource.data.postedBy == request.auth.uid || isAdmin());
+        && request.resource.data.postedBy == request.auth.uid
+        && request.resource.data.promoted == false;
+      allow update: if isAdmin()
+        || (isLoggedIn()
+          && resource.data.postedBy == request.auth.uid
+          && ownerEventUpdateOnly());
       allow delete: if isLoggedIn()
         && (resource.data.postedBy == request.auth.uid || isAdmin());
     }
 
     match /tickets/{ticketId} {
       allow read: if isLoggedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if isLoggedIn() && request.resource.data.userId == request.auth.uid;
+      allow create: if isAdmin();
       allow update, delete: if isAdmin();
     }
     // CODEX FIX: Allows authenticated users to create paid event tickets while admin manages them.
@@ -188,9 +241,10 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isLoggedIn()
         && request.resource.data.postedBy == request.auth.uid;
-      allow update: if isLoggedIn()
-        && (resource.data.postedBy == request.auth.uid || isAdmin()
-          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']));
+      allow update: if isAdmin()
+        || (isLoggedIn()
+          && resource.data.postedBy == request.auth.uid
+          && ownerFeedUpdateOnly());
       allow delete: if isAdmin();
     }
 

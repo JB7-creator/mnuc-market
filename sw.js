@@ -3,7 +3,7 @@
 // Last updated: May 2025
 // DO NOT remove Firebase config - keys are domain-restricted
 // CODEX FIX: Replaced dash with ASCII in Firebase config warning comment.
-const CACHE_NAME = 'mnuc-market-v1779081329644';
+const CACHE_NAME = 'mnuc-market-v1779225845990';
 // CODEX FIX: Bumped local service-worker cache after premium browse update.
 const CORE_ASSETS = [
   '/',

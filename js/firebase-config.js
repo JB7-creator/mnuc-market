@@ -22,10 +22,12 @@ const FIREBASE_CONFIG = {
 // Cloudinary Confi
 const CLOUDINARY_CONFIG = {
   cloudName:   "dw9nbiwlf",
-  uploadPreset:"mnuc_market_preset",    // unsigned upload preset
   maxFileSize: 5242880,                 // 5MB in bytes
   allowedFormats: ['jpg', 'jpeg', 'png', 'webp']
 };
+// Image uploads now use signed Netlify uploads. Configure CLOUDINARY_CLOUD_NAME,
+// CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in Netlify, and disable/delete
+// any old unsigned upload presets in Cloudinary.
 
 // M-Pesa Daraja (server-side Netlify Functions)
 const MPESA_CONFIG = {
@@ -57,5 +59,4 @@ function isFresherSeason() {
   const m = now.getMonth(); const d = now.getDate();
   return (m === 10 && d >= 15) || m === 11 || (m === 0 && d <= 15);
 }
-
 

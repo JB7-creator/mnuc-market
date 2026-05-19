@@ -329,15 +329,7 @@ window.submitEvent = async function() {
 
 window.promoteLastEvent = async function() {
   if (!lastEventId || !currentUser) return;
-  try {
-    await addDoc(collection(db,'transactions'), { type:'event_promo', amount:100, userId:currentUser.uid, eventId:lastEventId, createdAt:serverTimestamp(), status:'simulated' });
-    await updateDoc(doc(db,'events',lastEventId), { promoted:true });
-    toast('Event promoted.', 'success');
-    closeEventModal();
-    loadEvents();
-  } catch(e) {
-    toast(e.message, 'error');
-  }
+  toast('Event promotion is approved by admin after payment confirmation. Contact support on WhatsApp.', 'info', 6000);
 };
 
 window.buyEventTicket = async function(eventId, price) {
@@ -345,16 +337,15 @@ window.buyEventTicket = async function(eventId, price) {
   const phone = prompt('M-Pesa phone for ticket payment');
   if (!phone) return;
   try {
+    const token = await currentUser.getIdToken();
     const res = await fetch('/.netlify/functions/mpesa-stk-push', {
       method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ phone, amount: price, listingId: eventId, paymentType: 'event_ticket', userId: currentUser.uid })
+      headers:{'Content-Type':'application/json', Authorization: `Bearer ${token}`},
+      body: JSON.stringify({ phone, amount: price, listingId: eventId, paymentType: 'ticket', userId: currentUser.uid })
     });
     const data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || 'Ticket STK failed.');
-    const ticketId = `MNUC-${eventId.slice(0,4).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
-    await addDoc(collection(db,'tickets'), { eventId, userId:currentUser.uid, ticketId, amount:price, platformCommission: price * 0.10, status:'pending_payment', checkoutRequestId:data.checkoutRequestId || null, createdAt:serverTimestamp() });
-    toast(`Ticket ${ticketId} created. Complete payment on your phone.`, 'success');
+    toast(`Ticket ${data.ticketId || ''} created. Complete payment on your phone.`, 'success');
   } catch(e) {
     toast(e.message, 'error');
   }

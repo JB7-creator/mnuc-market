@@ -235,7 +235,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, collection, addDoc, serverTimestamp, getCountFromServer, query, where, doc, getDoc, updateDoc }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+import { getStorage, ref as storageRef, uploadBytes } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
 const app  = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(app);
@@ -420,15 +420,15 @@ window.submitListing = async function() {
     btn.innerHTML = '<div class="loader"></div> Publishing…';
 
     const promote = document.getElementById('want-promote').checked;
-    let notesFileUrl = '';
+    let notesFilePath = '';
     const notesFile = document.getElementById('notes-file')?.files?.[0];
     if (document.getElementById('sel-cat').value === 'study-notes' && notesFile) {
       const safeName = notesFile.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
-      const noteRef = storageRef(storage, `study-notes/${currentUser.uid}/${Date.now()}-${safeName}`);
+      notesFilePath = `study-notes/${currentUser.uid}/${Date.now()}-${safeName}`;
+      const noteRef = storageRef(storage, notesFilePath);
       await uploadBytes(noteRef, notesFile, { contentType: notesFile.type || 'application/pdf' });
-      notesFileUrl = await getDownloadURL(noteRef);
     }
-    // CODEX FIX: Uploads paid study-notes PDFs to Firebase Storage.
+    // CODEX FIX: Stores private Storage paths instead of public download-token URLs.
 
     // Get user info
     let sellerCourse='', sellerYear='', sellerType='Student seller', sellerBio='', sellerLocation='Mama Ngina University area', sellerVerified=false, isPremiumSeller=false;
@@ -446,7 +446,7 @@ window.submitListing = async function() {
         sellerType = profile.role || sellerType;
         sellerBio = profile.bio || [profile.course, profile.year].filter(Boolean).join(' - ');
         sellerVerified = Boolean(profile.verified);
-        isPremiumSeller = Boolean(profile.premium && (!profile.premiumUntil || isFutureTimestamp(profile.premiumUntil)));
+        isPremiumSeller = Boolean((profile.premium || profile.isPremiumSeller) && (!profile.premiumUntil || isFutureTimestamp(profile.premiumUntil)));
       }
     } catch(e) {}
 
@@ -461,7 +461,7 @@ window.submitListing = async function() {
       category:    document.getElementById('sel-cat').value,
       courseUnit:  sanitizeInput(document.getElementById('course-unit')?.value || '', 120),
       studyYear:   document.getElementById('study-year')?.value || '',
-      notesFileUrl,
+      notesFilePath,
       deliveryArea: sanitizeInput(document.getElementById('delivery-area')?.value || '', 120),
       deliveryFee: Number(document.getElementById('delivery-fee')?.value || 0),
       sellerPhone: sellerContact,
@@ -497,12 +497,10 @@ window.submitListing = async function() {
         const phone = document.getElementById('post-phone').value.trim();
         const promo = await triggerSTKPush(phone, PLATFORM.promotedWeekKES, ref.id, 'promotion');
         if (!promo.ok) throw new Error(promo.error || 'Promotion STK push failed');
-        const promotedUntil = Date.now() + 7*24*3600*1000;
-        await updateDoc(doc(db,'listings',ref.id), { promoted:true, promotedUntil, promotionCheckoutRequestId: promo.checkoutRequestId || null });
-        toast(`Promoted ✓ Active until ${new Date(promotedUntil).toLocaleDateString('en-KE')}`,'success',5000);
+        toast('Promotion prompt sent. It activates after payment confirmation.', 'success', 5000);
       } catch(e) { toast('Promotion payment record failed. Contact admin.','error'); }
     }
-    // CODEX FIX: Promotion now calls Daraja and stores the active promoted window.
+    // CODEX FIX: Promotion now calls Daraja; server callback activates the promoted window.
 
     document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
     document.getElementById('panel-success').classList.add('active');

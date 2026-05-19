@@ -162,6 +162,9 @@ MPESA_ENV=sandbox         # Change to 'production' when going live
 STRIPE_SECRET_KEY=        # sk_test_... from Stripe Dashboard
 STRIPE_PUBLISHABLE_KEY=   # pk_test_...
 STRIPE_WEBHOOK_SECRET=    # whsec_... from Stripe Dashboard
+CLOUDINARY_CLOUD_NAME=    # Cloudinary cloud name for signed uploads
+CLOUDINARY_API_KEY=       # Cloudinary API key for signed uploads
+CLOUDINARY_API_SECRET=    # Cloudinary API secret for signed uploads
 SITE_URL=https://mnuc-marketplace.netlify.app
 FIREBASE_PROJECT_ID=mnuc-market
 FIREBASE_SERVICE_ACCOUNT_JSON= # Firebase service account JSON for Netlify Functions
@@ -171,10 +174,12 @@ REQUIRE_DEPLOY_SECRETS=false # Set true when you want builds to fail without liv
 
 If you do not have payment credentials yet, leave the payment/admin secrets blank and deploy with `REQUIRE_DEPLOY_SECRETS=false`. The static marketplace will deploy, but M-Pesa, Stripe, callbacks, and server-side admin writes will not be live until real secrets are added.
 
-Deploy Firestore indexes with:
+Security note: image uploads now use signed Netlify uploads. Disable or delete any old unsigned Cloudinary upload preset after setting the Cloudinary env vars above.
+
+Deploy Firestore and Storage rules/indexes with:
 
 ```bash
-firebase deploy --only firestore:indexes --project mnuc-market
+firebase deploy --only firestore:rules,firestore:indexes,storage --project mnuc-market
 ```
 
 <!-- CODEX FIX: Added required Netlify variables and Firestore index deployment instructions. -->
