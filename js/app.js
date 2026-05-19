@@ -219,7 +219,9 @@ function iconHTML(name) {
     package: '<svg viewBox="0 0 24 24"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5v-7Z"/><path d="m4.5 8.8 7.5 4.3 7.5-4.3"/><path d="M12 13v7"/><path d="m8 6.4 7.6 4.4"/></svg>',
     search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>',
     plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
-    sparkle: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>'
+    sparkle: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path d="M12 20.3s-7.4-4.4-8.8-9.2C2.1 7.4 4.3 4.5 7.4 4.5c1.8 0 3.3.9 4.1 2.2.8-1.3 2.3-2.2 4.1-2.2 3.1 0 5.3 2.9 4.2 6.6-1.4 4.8-7.8 9.2-7.8 9.2Z"/></svg>',
+    user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.5"/><path d="M5.4 20.2a6.6 6.6 0 0 1 13.2 0"/></svg>'
   };
   return `<span class="ui-icon" aria-hidden="true">${icons[name] || icons.package}</span>`;
 }
@@ -648,8 +650,10 @@ function renderNavbar(user) {
   if (!nav) return;
   const dashboardLabel = user ? 'Dashboard' : 'Login';
   const dashboardHref = user ? 'dashboard.html' : 'login.html';
+  const wishlistHref = user ? 'dashboard.html?tab=saved' : 'login.html';
   const authArea = user
-    ? `<div class="nav-avatar" id="nav-avatar-btn" title="${user.displayName||user.email}">${initials(user.displayName||user.email)}</div>`
+    ? `<a href="${wishlistHref}" class="nav-icon-link" title="Wishlist" aria-label="Wishlist">${iconHTML('heart')}</a>
+       <div class="nav-avatar" id="nav-avatar-btn" title="${user.displayName||user.email}" aria-label="Profile">${initials(user.displayName||user.email)}</div>`
     : `<a href="login.html" class="btn btn-secondary btn-sm">Login</a>
        <a href="signup.html" class="btn btn-primary btn-sm">Join Free</a>`;
   nav.innerHTML = `
@@ -669,6 +673,7 @@ function renderNavbar(user) {
       <a href="shop.html" class="nav-link">Shop 🛍️</a>
       <a href="events.html" class="nav-link">Events</a>
       <a href="deals.html" class="nav-link">Deals</a>
+      ${!user ? `<a href="${wishlistHref}" class="nav-icon-link" title="Wishlist" aria-label="Wishlist">${iconHTML('heart')}</a>` : ''}
       ${user ? `<a href="post.html" class="btn btn-primary btn-sm">${iconHTML('plus')} Post</a>` : ''}
       <div style="position:relative">
         ${authArea}
@@ -928,6 +933,21 @@ function createWhatsAppFloat() {
   document.body.appendChild(a);
 }
 
+function createMobileBottomNav() {
+  if (typeof document === 'undefined' || document.getElementById('mobile-bottom-nav')) return;
+  const nav = document.createElement('nav');
+  nav.id = 'mobile-bottom-nav';
+  nav.className = 'mobile-bottom-nav';
+  nav.setAttribute('aria-label', 'Mobile marketplace navigation');
+  nav.innerHTML = `
+    <a href="index.html">${iconHTML('home')}<span>Home</span></a>
+    <a href="browse.html">${iconHTML('compass')}<span>Categories</span></a>
+    <a href="browse.html?sort=trending">${iconHTML('sparkle')}<span>Trending</span></a>
+    <a href="dashboard.html?tab=saved">${iconHTML('heart')}<span>Wishlist</span></a>
+    <a href="dashboard.html">${iconHTML('user')}<span>Account</span></a>`;
+  document.body.appendChild(nav);
+}
+
 function createGoogleAuthOverlay() {
   if (document.getElementById('google-auth-overlay')) return;
   const overlay = document.createElement('div');
@@ -1040,6 +1060,7 @@ if (typeof document !== 'undefined') {
     createAdminPanel();
     createBackToTopButton();
     createWhatsAppFloat();
+    createMobileBottomNav();
     createCookieConsentBar();
     createWhatsAppChannelBanner();
     registerServiceWorker();
