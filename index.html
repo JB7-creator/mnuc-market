@@ -32,7 +32,44 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230E1B3D'/%3E%3Ctext x='50' y='63' text-anchor='middle' font-size='46' font-family='Arial' font-weight='700' fill='%23D4AF37'%3EM%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
 <meta name="theme-color" content="#1a1a2e">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-premium-ui">
+<!-- Tailwind (from Stitch) -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "mnuc-navy": "#0E1B3D",
+        "electric-blue": "#0052FF",
+        "campus-gold": "#D4AF37",
+        "whatsapp-green": "#25D366",
+        "status-success": "#10B981",
+        "status-warning": "#F59E0B",
+        "surface": "#f8f9fa",
+        "on-surface": "#191c1d",
+        "surface-container": "#edeeef",
+        "outline": "#76767f",
+        "primary": "#00020e",
+        "secondary": "#003ec6",
+        "secondary-container": "#0052fe",
+      },
+      fontFamily: {
+        sans: ["Plus Jakarta Sans", "sans-serif"],
+      },
+      borderRadius: {
+        lg: "1rem",
+        xl: "1.5rem",
+        full: "9999px",
+      }
+    }
+  }
+}
+</script>
+<!-- Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css?v=20260519-stitch">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MNUC Market","url":"https://mnuc-marketplace.netlify.app/","potentialAction":{"@type":"SearchAction","target":"https://mnuc-marketplace.netlify.app/browse.html?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineBusiness","name":"MNUC Market","url":"https://mnuc-marketplace.netlify.app/","telephone":"+254716356483","email":"info@jbeecreations.co.ke","priceRange":"KES 0 - KES 50000","currenciesAccepted":"KES","address":{"@type":"PostalAddress","addressLocality":"Juja","addressRegion":"Kiambu County","addressCountry":"KE"}}</script>
 <!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
@@ -41,8 +78,9 @@
 <!-- CODEX FIX: Replaced remaining double-encoded icon fragments. -->
 <!-- CODEX FIX: Bumped asset version after rendered mojibake cleanup. -->
 </head>
-<body class="home-premium">
+<body class="home-page">
 <nav class="navbar" id="navbar"></nav>
+<div id="fresher-countdown-banner" class="fresher-countdown-banner" style="display:none"></div>
 
 <!-- Admin contact panel (floating) -->
 <div id="admin-contact-panel" class="admin-contact-panel" aria-hidden="false">
@@ -65,31 +103,6 @@
 <button id="admin-contact-toggle" class="admin-contact-toggle" aria-label="Contact Admin">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 1 0-1.6 4.8L22 22l-5.7-2.6A8.48 8.48 0 0 0 21 11.5z" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
-
-<section class="premium-hero">
-  <div class="premium-hero-inner">
-    <div class="premium-hero-copy">
-      <h1>Campus life made easier.</h1>
-      <p>Your trusted marketplace for everything MNUC students need.</p>
-      <div class="premium-hero-actions">
-        <a href="browse.html" class="btn btn-primary btn-lg">Shop Now</a>
-        <a href="deals.html" class="btn btn-secondary btn-lg">Explore Deals</a>
-      </div>
-      <div class="premium-proof-row">
-        <div><strong id="stat-listings">—</strong><span>Active listings</span></div>
-        <div><strong id="stat-sellers">—</strong><span>Student accounts</span></div>
-        <div><strong>Verified</strong><span>Campus sellers</span></div>
-      </div>
-    </div>
-    <div class="premium-hero-media">
-      <img src="https://images.pexels.com/photos/5965686/pexels-photo-5965686.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="University students using gadgets together on campus stairs" loading="eager" decoding="async">
-      <div class="premium-hero-note">
-        <strong>MNUC student market</strong>
-        <span>Discover essentials, services and trusted sellers around Juja campus.</span>
-      </div>
-    </div>
-  </div>
-</section>
 
 <!-- HERO -->
 <section class="hero">
@@ -154,80 +167,6 @@
 </section>
 
 <main>
-<section class="premium-market-shell">
-  <div class="premium-section-head">
-    <div>
-      <h2>Trending on Campus</h2>
-      <p>Premium picks students keep checking before class, hostel check-in and weekend plans.</p>
-    </div>
-    <a href="browse.html" class="premium-text-link">Browse all</a>
-  </div>
-  <div class="premium-product-grid">
-    <article class="premium-product-card"><img src="https://images.pexels.com/photos/11324516/pexels-photo-11324516.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Clean campus sneakers"><div><h3>Campus Sneakers</h3><p>KSh 2,850</p><span>4.8 rating</span></div></article>
-    <article class="premium-product-card"><img src="https://images.pexels.com/photos/6045285/pexels-photo-6045285.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Modern hoodie for campus"><div><h3>Essential Hoodie</h3><p>KSh 1,450</p><span>4.7 rating</span></div></article>
-    <article class="premium-product-card"><img src="https://images.pexels.com/photos/3394666/pexels-photo-3394666.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Wireless headphones"><div><h3>Wireless Headphones</h3><p>KSh 1,950</p><span>4.9 rating</span></div></article>
-    <article class="premium-product-card"><img src="https://images.pexels.com/photos/416528/pexels-photo-416528.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Reusable water bottle"><div><h3>Water Bottle</h3><p>KSh 450</p><span>4.6 rating</span></div></article>
-    <article class="premium-product-card"><img src="https://images.pexels.com/photos/7031869/pexels-photo-7031869.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Hostel bedding essentials"><div><h3>Hostel Essentials</h3><p>KSh 1,250</p><span>4.8 rating</span></div></article>
-    <article class="premium-product-card"><img src="https://images.pexels.com/photos/12436097/pexels-photo-12436097.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Student electronics"><div><h3>Student Electronics</h3><p>KSh 3,200</p><span>4.7 rating</span></div></article>
-  </div>
-
-  <div class="premium-split-section">
-    <div class="premium-section-head compact">
-      <div>
-        <h2>Freshers Essentials</h2>
-        <p>Convenient, trusted picks for first years settling into hostel life.</p>
-      </div>
-    </div>
-    <div class="freshers-premium-list">
-      <a href="browse.html?fresher=1" class="freshers-premium-item"><span>Bucket Set</span><strong>KSh 350</strong><em>Campus Essential</em></a>
-      <a href="browse.html?fresher=1" class="freshers-premium-item"><span>Extension Cable</span><strong>KSh 650</strong><em>Most Bought</em></a>
-      <a href="browse.html?fresher=1" class="freshers-premium-item"><span>Bedsheets</span><strong>KSh 950</strong><em>Freshers Favorite</em></a>
-      <a href="browse.html?fresher=1" class="freshers-premium-item"><span>Power Bank</span><strong>KSh 1,400</strong><em>Campus Essential</em></a>
-      <a href="browse.html?fresher=1" class="freshers-premium-item"><span>Desk Lamp</span><strong>KSh 780</strong><em>Most Bought</em></a>
-      <a href="browse.html?fresher=1" class="freshers-premium-item"><span>Speaker</span><strong>KSh 1,850</strong><em>Freshers Favorite</em></a>
-    </div>
-  </div>
-
-  <div class="premium-section-head">
-    <div>
-      <h2>Verified Student Sellers</h2>
-      <p>Profiles that make the marketplace feel local, accountable and campus-native.</p>
-    </div>
-    <a href="dashboard.html?tab=profile" class="premium-text-link">Get verified</a>
-  </div>
-  <div class="premium-seller-grid">
-    <article class="premium-seller-card"><img src="https://images.pexels.com/photos/5538313/pexels-photo-5538313.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Verified student seller"><strong>Wanjiku M.</strong><span>Business · Hostel A</span><p>4.9 rating · Verified</p></article>
-    <article class="premium-seller-card"><img src="https://images.pexels.com/photos/9898374/pexels-photo-9898374.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Verified student seller"><strong>Brian K.</strong><span>IT · Juja Road</span><p>4.8 rating · Verified</p></article>
-    <article class="premium-seller-card"><img src="https://images.pexels.com/photos/6147163/pexels-photo-6147163.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Verified seller group on campus"><strong>MNUC Deals</strong><span>Student collective</span><p>4.7 rating · Verified</p></article>
-  </div>
-
-  <div class="premium-section-head">
-    <div>
-      <h2>Campus Deals</h2>
-      <p>Limited offers, flash discounts and student bundles you can order directly.</p>
-    </div>
-    <a href="deals.html" class="premium-text-link">Explore deals</a>
-  </div>
-  <div class="campus-deals-rail">
-    <a href="deals.html" class="campus-deal-card"><strong>Freshers bedding bundle</strong><span>KSh 2,400 · 12% off</span></a>
-    <a href="deals.html" class="campus-deal-card"><strong>Phone accessories pack</strong><span>KSh 900 · Today only</span></a>
-    <a href="deals.html" class="campus-deal-card"><strong>Hostel cleaning kit</strong><span>KSh 520 · Student bundle</span></a>
-    <a href="deals.html" class="campus-deal-card"><strong>Weekend hoodie drop</strong><span>KSh 1,350 · Limited sizes</span></a>
-  </div>
-
-  <div class="premium-section-head">
-    <div>
-      <h2>What Students Say</h2>
-      <p>Short, realistic feedback from students using MNUC Market to buy and sell safely.</p>
-    </div>
-  </div>
-  <div class="premium-testimonial-grid">
-    <article><img src="https://images.pexels.com/photos/5538313/pexels-photo-5538313.jpeg?auto=compress&cs=tinysrgb&w=500" alt="Student testimonial"><p>“I found bedding before reporting day and met the seller at the gate. It felt safer than random groups.”</p><strong>Mercy · Education</strong></article>
-    <article><img src="https://images.pexels.com/photos/9898374/pexels-photo-9898374.jpeg?auto=compress&cs=tinysrgb&w=500" alt="Student testimonial"><p>“The verified seller badge helps. I sold my headphones in one afternoon after posting clear photos.”</p><strong>Allan · Computer Science</strong></article>
-    <article><img src="https://images.pexels.com/photos/5965686/pexels-photo-5965686.jpeg?auto=compress&cs=tinysrgb&w=500" alt="Student testimonial"><p>“It feels like a campus noticeboard but cleaner and easier to browse on my phone.”</p><strong>Sharon · Business</strong></article>
-  </div>
-</section>
-
 <div class="container">
 
   <!-- Campus Banner -->
@@ -595,6 +534,22 @@
 
 <footer class="footer" id="footer"></footer>
 <div id="toast-container"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const banner = document.getElementById('fresher-countdown-banner');
+  if (!banner) return;
+  const targetDate = new Date('2025-08-01');
+  const today = new Date();
+  const daysLeft = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
+  if (daysLeft > 0) {
+    banner.innerHTML = '<a href="browse.html?fresher=1">&#127891; Freshers arrive in ' + daysLeft + ' days &mdash; get your essentials ready &rarr;</a>';
+    banner.style.display = 'flex';
+  } else {
+    banner.style.display = 'none';
+  }
+});
+</script>
 <script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
 <script src="js/app.js?v=20260519-premium-ui" defer></script>
 <script type="module" defer>
@@ -658,42 +613,42 @@ const HOME_CATEGORY_CARDS = [
     id: 'beddings',
     label: 'Beddings & Household',
     kicker: 'Hostel essentials',
-    img: 'https://images.pexels.com/photos/3847560/pexels-photo-3847560.jpeg?auto=compress&cs=tinysrgb&w=900',
+    img: 'https://library.mnu.ac.ke/wp-content/uploads/2022/08/MNUC-Library-2-scaled.jpg',
     alt: 'Neat middle-class student room with affordable bedding and natural daylight'
   },
   {
     id: 'rentals',
     label: 'Rentals & Accommodation',
     kicker: 'Bedsitters & rooms',
-    img: 'https://images.unsplash.com/photo-1772451433083-8f4685bdb11b?auto=format&fit=crop&w=900&q=74',
+    img: 'https://mnu.ac.ke/wp-content/uploads/2022/02/campus1.jpg',
     alt: 'Clean practical bedsitter-style rental room suitable for students'
   },
   {
     id: 'electronics',
     label: 'Electronics & Gadgets',
     kicker: 'Student tech',
-    img: 'https://images.pexels.com/photos/12436097/pexels-photo-12436097.jpeg?auto=compress&cs=tinysrgb&w=900',
+    img: 'https://library.mnu.ac.ke/wp-content/uploads/2022/08/MNUC-Library-6-scaled.jpg',
     alt: 'Student laptop and phone workspace with natural light'
   },
   {
     id: 'clothes',
     label: 'Clothes & Fashion',
     kicker: 'Campus style',
-    img: 'https://images.pexels.com/photos/6045285/pexels-photo-6045285.jpeg?auto=compress&cs=tinysrgb&w=900',
+    img: 'https://library.mnu.ac.ke/wp-content/uploads/2022/08/MNUC-Library-2-scaled.jpg',
     alt: 'Affordable campus fashion with clothes and sneakers in a realistic setup'
   },
   {
     id: 'books',
     label: 'Books & Stationery',
     kicker: 'Study supplies',
-    img: 'https://images.pexels.com/photos/8296991/pexels-photo-8296991.jpeg?auto=compress&cs=tinysrgb&w=900',
+    img: 'https://mnu.ac.ke/wp-content/uploads/2022/02/campus1.jpg',
     alt: 'University books notebooks and study supplies on a student desk'
   },
   {
     id: 'food',
     label: 'Food & Snacks',
     kicker: 'Meals near campus',
-    img: 'https://images.pexels.com/photos/7219747/pexels-photo-7219747.jpeg?auto=compress&cs=tinysrgb&w=900',
+    img: 'https://library.mnu.ac.ke/wp-content/uploads/2022/08/MNUC-Library-2-scaled.jpg',
     alt: 'Relatable student food and snacks arranged naturally on a table'
   }
 ];

@@ -28,49 +28,101 @@
 <link rel="preconnect" href="https://www.gstatic.com">
 <link rel="preconnect" href="https://firestore.googleapis.com">
 <link rel="preconnect" href="https://res.cloudinary.com">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230E1B3D'/%3E%3Ctext x='50' y='63' text-anchor='middle' font-size='46' font-family='Arial' font-weight='700' fill='%23D4AF37'%3EM%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
 <meta name="theme-color" content="#1a1a2e">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-shop">
+<!-- Tailwind (from Stitch) -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "mnuc-navy": "#0E1B3D",
+        "electric-blue": "#0052FF",
+        "campus-gold": "#D4AF37",
+        "whatsapp-green": "#25D366",
+        "status-success": "#10B981",
+        "status-warning": "#F59E0B",
+        "surface": "#f8f9fa",
+        "on-surface": "#191c1d",
+        "surface-container": "#edeeef",
+        "outline": "#76767f",
+        "primary": "#00020e",
+        "secondary": "#003ec6",
+        "secondary-container": "#0052fe",
+      },
+      fontFamily: {
+        sans: ["Plus Jakarta Sans", "sans-serif"],
+      },
+      borderRadius: {
+        lg: "1rem",
+        xl: "1.5rem",
+        full: "9999px",
+      }
+    }
+  }
+}
+</script>
+<!-- Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css?v=20260519-stitch">
 <!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
 <!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
 <!-- CODEX FIX: Bumped asset version after rendered mojibake cleanup. -->
 </head>
 <body>
 <nav class="navbar" id="navbar"></nav>
-<div class="auth-page">
-  <div class="auth-card">
-    <div class="auth-logo-wrap">
-      <img src="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png" alt="MNUC" class="auth-brand-logo" onerror="this.style.display='none'">
-      <div class="auth-logo">MNUC Market</div>
+<div class="auth-split-page auth-login-page">
+  <aside class="auth-visual-panel auth-login-visual" aria-hidden="true">
+    <div class="auth-visual-overlay"></div>
+    <div class="auth-visual-content">
+      <img src="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png" alt="MNUC" class="auth-visual-logo" onerror="this.style.display='none'">
+      <p class="auth-visual-kicker">MNUC Market</p>
+      <h1>The #1 Student Marketplace at MNUC, Juja</h1>
+      <div class="auth-trust-list">
+        <span><strong>&#10003;</strong> Verified student accounts</span>
+        <span><strong>&#10003;</strong> Safer MNUC gate meetups</span>
+        <span><strong>&#10003;</strong> Listings, shop products and deals in one place</span>
+      </div>
     </div>
-    <p class="auth-sub">Welcome back - sign in to your campus account</p>
-
-    <button class="btn-google" id="google-btn">
-      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
-      Continue with Google
-    </button>
-
-    <div class="auth-divider">or sign in with email</div>
-    <div id="auth-status" class="auth-status hidden" role="status" aria-live="polite"></div>
-
-    <div style="display:flex;flex-direction:column;gap:16px">
-      <div class="form-group">
-        <label class="form-label">Email Address</label>
-        <input type="email" class="form-input" id="email" placeholder="you@example.com" autocomplete="email">
+  </aside>
+  <main class="auth-form-panel">
+    <div class="auth-card stitch-auth-card">
+      <div class="auth-logo-wrap">
+        <img src="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png" alt="MNUC" class="auth-brand-logo" onerror="this.style.display='none'">
+        <div class="auth-logo">MNUC Market</div>
       </div>
-      <div class="form-group">
-        <label class="form-label">Password</label>
-        <input type="password" class="form-input" id="password" placeholder="Password" autocomplete="current-password">
+      <p class="auth-sub">Welcome back - sign in to your campus account</p>
+
+      <button class="btn-google" id="google-btn" type="button">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="auth-divider">or sign in with email</div>
+      <div id="auth-status" class="auth-status hidden" role="status" aria-live="polite"></div>
+
+      <div class="auth-field-stack">
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" class="form-input" id="email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" class="form-input" id="password" placeholder="Password" autocomplete="current-password">
+        </div>
+        <div class="auth-forgot-row">
+          <a id="forgot-link" href="#">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary btn-full" id="login-btn" type="button">Sign In</button>
       </div>
-      <div style="text-align:right;margin-top:-8px">
-        <a id="forgot-link" href="#" style="font-size:0.82rem;color:var(--gold)">Forgot password?</a>
-      </div>
-      <button class="btn btn-primary btn-full" id="login-btn">Sign In</button>
+
+      <div class="auth-switch">Don't have an account? <a href="signup.html">Create one free -></a></div>
     </div>
-
-    <div class="auth-switch">Don't have an account? <a href="signup.html">Create one free -></a></div>
-  </div>
+  </main>
 </div>
 
 <div id="toast-container"></div>

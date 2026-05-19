@@ -28,10 +28,47 @@
 <link rel="preconnect" href="https://www.gstatic.com">
 <link rel="preconnect" href="https://firestore.googleapis.com">
 <link rel="preconnect" href="https://res.cloudinary.com">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230E1B3D'/%3E%3Ctext x='50' y='63' text-anchor='middle' font-size='46' font-family='Arial' font-weight='700' fill='%23D4AF37'%3EM%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
 <meta name="theme-color" content="#1a1a2e">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-shop">
+<!-- Tailwind (from Stitch) -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "mnuc-navy": "#0E1B3D",
+        "electric-blue": "#0052FF",
+        "campus-gold": "#D4AF37",
+        "whatsapp-green": "#25D366",
+        "status-success": "#10B981",
+        "status-warning": "#F59E0B",
+        "surface": "#f8f9fa",
+        "on-surface": "#191c1d",
+        "surface-container": "#edeeef",
+        "outline": "#76767f",
+        "primary": "#00020e",
+        "secondary": "#003ec6",
+        "secondary-container": "#0052fe",
+      },
+      fontFamily: {
+        sans: ["Plus Jakarta Sans", "sans-serif"],
+      },
+      borderRadius: {
+        lg: "1rem",
+        xl: "1.5rem",
+        full: "9999px",
+      }
+    }
+  }
+}
+</script>
+<!-- Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css?v=20260519-stitch">
 <!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
 <!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
 <!-- CODEX FIX: Repaired mojibake in rendered text. -->
@@ -39,75 +76,114 @@
 </head>
 <body>
 <nav class="navbar" id="navbar"></nav>
-<div class="auth-page" style="align-items:flex-start;padding-top:40px">
-  <div class="auth-card" style="max-width:540px">
-    <div class="auth-logo-wrap">
-      <img src="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png" alt="MNUC" class="auth-brand-logo" onerror="this.style.display='none'">
-      <div class="auth-logo">MNUC Market</div>
+<div class="auth-split-page auth-signup-page">
+  <aside class="auth-visual-panel auth-signup-visual" aria-hidden="true">
+    <div class="auth-visual-overlay"></div>
+    <div class="auth-visual-content">
+      <img src="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png" alt="MNUC" class="auth-visual-logo" onerror="this.style.display='none'">
+      <p class="auth-visual-kicker">Join MNUC Market</p>
+      <h1>Join thousands of MNUC students already on the marketplace</h1>
+      <div class="auth-trust-list">
+        <span><strong>&#10003;</strong> Student-first buying and selling</span>
+        <span><strong>&#10003;</strong> Freshers essentials and campus services</span>
+        <span><strong>&#10003;</strong> Safer profiles, saved listings and seller tools</span>
+      </div>
     </div>
-    <p class="auth-sub">Join MNUC students - buy, sell and thrive on campus</p>
+  </aside>
+  <main class="auth-form-panel">
+    <div class="auth-card stitch-auth-card signup-card">
+      <div class="auth-logo-wrap">
+        <img src="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png" alt="MNUC" class="auth-brand-logo" onerror="this.style.display='none'">
+        <div class="auth-logo">MNUC Market</div>
+      </div>
+      <p class="auth-sub">Create your free campus marketplace account</p>
 
-    <button class="btn-google" id="google-btn">
-      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
-      Sign up with Google
-    </button>
+      <button class="btn-google" id="google-btn" type="button">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+        Sign up with Google
+      </button>
 
-    <div class="auth-divider">or create account with email</div>
+      <div class="auth-divider">or create account with email</div>
+      <div class="signup-progress" aria-label="Signup progress">
+        <span class="active" data-step-dot="1">1</span>
+        <i></i>
+        <span data-step-dot="2">2</span>
+      </div>
 
-    <div style="display:flex;flex-direction:column;gap:16px">
-      <div class="form-grid">
-        <div class="form-group">
-          <label class="form-label">Full Name *</label>
-          <input type="text" class="form-input" id="name" placeholder="e.g. Jane Mwangi">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Phone Number *</label>
-          <input type="tel" class="form-input" id="phone" placeholder="07XX XXX XXX">
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Email Address *</label>
-        <input type="email" class="form-input" id="email" placeholder="you@example.com">
-      </div>
-      <div class="form-grid">
-        <div class="form-group">
-          <label class="form-label">Course / Programme</label>
-          <select class="form-select" id="course">
-            <option value="">Select course...</option>
-            ${COURSES?.map(c=>`<option>${c}</option>`).join('')||''}
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Year of Study</label>
-          <select class="form-select" id="year">
-            <option value="">Select year...</option>
-            ${YEAR_OPTIONS?.map(y=>`<option>${y}</option>`).join('')||''}
-          </select>
+      <div class="signup-step" id="signup-step-1">
+        <div class="auth-field-stack">
+          <div class="form-group">
+            <label class="form-label" for="name">Full Name *</label>
+            <input type="text" class="form-input" id="name" placeholder="e.g. Jane Mwangi" autocomplete="name">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address *</label>
+            <input type="email" class="form-input" id="email" placeholder="you@example.com" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">Password *</label>
+            <input type="password" class="form-input" id="password" placeholder="At least 6 characters" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number *</label>
+            <input type="tel" class="form-input" id="phone" placeholder="07XX XXX XXX" autocomplete="tel">
+          </div>
+          <button class="btn btn-primary btn-full" id="signup-next-btn" type="button">Next -></button>
         </div>
       </div>
-      <div class="form-grid">
-        <div class="form-group">
-          <label class="form-label">Admission Number *</label>
-          <input type="text" class="form-input" id="student-id" placeholder="e.g. P01/2145/2025">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Hostel / Location</label>
-          <input type="text" class="form-input" id="hostel" placeholder="e.g. Hostel A, Off-campus">
+
+      <div class="signup-step hidden" id="signup-step-2">
+        <div class="auth-field-stack">
+          <div class="form-group">
+            <label class="form-label" for="student-id">Admission Number *</label>
+            <input type="text" class="form-input" id="student-id" placeholder="e.g. P01/2145/2025">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="course">Course / Programme</label>
+            <select class="form-select" id="course"><option value="">Select course...</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="year">Year of Study</label>
+            <select class="form-select" id="year"><option value="">Select year...</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="hostel">Hostel / Location</label>
+            <input type="text" class="form-input" id="hostel" placeholder="e.g. Hostel A, Off-campus">
+          </div>
+          <div class="signup-step-actions">
+            <button class="btn btn-secondary" id="signup-back-btn" type="button"><- Back</button>
+            <button class="btn btn-primary" id="signup-btn" type="button">Create Account</button>
+          </div>
         </div>
       </div>
-      <div class="form-group">
-        <label class="form-label">Password *</label>
-        <input type="password" class="form-input" id="password" placeholder="At least 6 characters">
-      </div>
-      <button class="btn btn-primary btn-full" id="signup-btn">Create Account - Free</button>
+
+      <p class="auth-terms">By signing up, you agree to use MNUC Market responsibly and only trade legitimate items on campus.</p>
+      <div class="auth-switch">Already have an account? <a href="login.html">Sign in -></a></div>
     </div>
-
-    <p style="font-size:0.76rem;color:var(--text3);text-align:center;margin-top:14px;line-height:1.5">By signing up, you agree to use MNUC Market responsibly and only trade legitimate items on campus.</p>
-    <div class="auth-switch">Already have an account? <a href="login.html">Sign in -></a></div>
-  </div>
+  </main>
 </div>
 
 <div id="toast-container"></div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const step1 = document.getElementById('signup-step-1');
+  const step2 = document.getElementById('signup-step-2');
+  const dots = document.querySelectorAll('[data-step-dot]');
+  const showStep = step => {
+    step1?.classList.toggle('hidden', step !== 1);
+    step2?.classList.toggle('hidden', step !== 2);
+    dots.forEach(dot => dot.classList.toggle('active', dot.dataset.stepDot === String(step)));
+  };
+  document.getElementById('signup-next-btn')?.addEventListener('click', () => {
+    const required = ['name', 'email', 'password', 'phone'];
+    const missing = required.some(id => !document.getElementById(id)?.value.trim());
+    if (missing) { toast('Fill in your personal details first.', 'error'); return; }
+    if ((document.getElementById('password')?.value || '').length < 6) { toast('Password must be at least 6 characters.', 'error'); return; }
+    showStep(2);
+  });
+  document.getElementById('signup-back-btn')?.addEventListener('click', () => showStep(1));
+});
+</script>
 <script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
 <script src="js/app.js?v=20260519-shop" defer></script>
 <script type="module" defer>

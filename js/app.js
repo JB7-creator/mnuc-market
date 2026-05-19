@@ -663,18 +663,16 @@ function renderNavbar(user) {
       <div class="navbar-brand-sep"></div>
       <div class="navbar-logo">MNUC<span>Market</span></div>
     </a>
-    <form class="navbar-search" onsubmit="return doSearch(event)">
-      <input type="text" id="nav-search-input" placeholder="Search listings, services, rooms…">
-      <button type="submit" aria-label="Search">${iconHTML('search')}</button>
-    </form>
-    <div class="navbar-actions">
+    <nav class="nav-center-links" aria-label="Primary navigation">
       <a href="index.html" class="nav-link">Home</a>
       <a href="browse.html" class="nav-link">Browse</a>
       <a href="shop.html" class="nav-link">Shop 🛍️</a>
       <a href="events.html" class="nav-link">Events</a>
       <a href="deals.html" class="nav-link">Deals</a>
+    </nav>
+    <div class="navbar-actions">
       ${!user ? `<a href="${wishlistHref}" class="nav-icon-link" title="Wishlist" aria-label="Wishlist">${iconHTML('heart')}</a>` : ''}
-      ${user ? `<a href="post.html" class="btn btn-primary btn-sm">${iconHTML('plus')} Post</a>` : ''}
+      <a href="post.html" class="btn btn-primary btn-sm nav-post-btn">${iconHTML('plus')} Post Listing</a>
       <div style="position:relative">
         ${authArea}
         ${user ? `
