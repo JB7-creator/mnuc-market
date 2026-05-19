@@ -40,10 +40,83 @@ const PRODUCT_CATEGORIES = [
 const PRODUCT_BADGES = ['', 'Fresher Pick', 'Hot', 'New', 'Limited'];
 const JBEE_WHATSAPP_PHONE = '254716356483';
 const DEFAULT_PRODUCT_DELIVERY = 'Delivered to MNUC Gate · 1-3 days';
+const PRODUCT_IMAGE_PRESETS = {
+  Beddings: [
+    'https://images.pexels.com/photos/3847560/pexels-photo-3847560.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/7031869/pexels-photo-7031869.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/31373203/pexels-photo-31373203.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/19652028/pexels-photo-19652028.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/16483103/pexels-photo-16483103.jpeg?auto=compress&cs=tinysrgb&w=1400'
+  ],
+  Fashion: [
+    'https://images.pexels.com/photos/6045285/pexels-photo-6045285.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/5531711/pexels-photo-5531711.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/6613955/pexels-photo-6613955.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=1400&q=82',
+    'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=1400&q=82'
+  ],
+  Jewellery: [
+    'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1400&q=82',
+    'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=1400&q=82',
+    'https://images.pexels.com/photos/1453008/pexels-photo-1453008.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/942883/pexels-photo-942883.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/1721937/pexels-photo-1721937.jpeg?auto=compress&cs=tinysrgb&w=1400'
+  ],
+  Beauty: [
+    'https://images.pexels.com/photos/8076226/pexels-photo-8076226.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/8903263/pexels-photo-8903263.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1400&q=82',
+    'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1400&q=82',
+    'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1400&q=82'
+  ],
+  Perfumes: [
+    'https://images.pexels.com/photos/9202849/pexels-photo-9202849.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/1961792/pexels-photo-1961792.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/11705153/pexels-photo-11705153.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/10413737/pexels-photo-10413737.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/13875783/pexels-photo-13875783.jpeg?auto=compress&cs=tinysrgb&w=1400'
+  ],
+  Shoes: [
+    'https://images.pexels.com/photos/11324516/pexels-photo-11324516.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/15592489/pexels-photo-15592489.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/12730139/pexels-photo-12730139.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/18972386/pexels-photo-18972386.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1400&q=82'
+  ],
+  Bags: [
+    'https://images.pexels.com/photos/16346896/pexels-photo-16346896.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=1400&q=82',
+    'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1400&q=82',
+    'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1400&q=82',
+    'https://images.unsplash.com/photo-1594223274512-ad4803739b7c?auto=format&fit=crop&w=1400&q=82'
+  ],
+  Electronics: [
+    'https://images.pexels.com/photos/12436097/pexels-photo-12436097.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/8004014/pexels-photo-8004014.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/30990907/pexels-photo-30990907.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=82',
+    'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1400&q=82'
+  ],
+  Accessories: [
+    'https://images.pexels.com/photos/30990907/pexels-photo-30990907.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.unsplash.com/photo-1512499617640-c2f999098c01?auto=format&fit=crop&w=1400&q=82',
+    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=82',
+    'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=1400&q=82',
+    'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=1400&q=82'
+  ],
+  Other: [
+    'https://images.pexels.com/photos/5896924/pexels-photo-5896924.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/7219747/pexels-photo-7219747.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.pexels.com/photos/8296991/pexels-photo-8296991.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1400&q=82',
+    'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1400&q=82'
+  ]
+};
 if (typeof window !== 'undefined') {
   window.PRODUCT_CATEGORIES = PRODUCT_CATEGORIES;
   window.PRODUCT_BADGES = PRODUCT_BADGES;
   window.DEFAULT_PRODUCT_DELIVERY = DEFAULT_PRODUCT_DELIVERY;
+  window.PRODUCT_IMAGE_PRESETS = PRODUCT_IMAGE_PRESETS;
 }
 
 const CONDITION_OPTIONS = ['Brand New', 'Like New', 'Good', 'Fair', 'For Parts'];
@@ -929,6 +1002,7 @@ if (typeof module !== 'undefined') {
     DEFAULT_LISTING_IMAGES,
     DEFAULT_LISTING_DESCRIPTIONS,
     PRODUCT_CATEGORIES,
+    PRODUCT_IMAGE_PRESETS,
     LISTING_REQUIRED_FIELDS,
     escapeHTML,
     normalizeListingSellerFields,

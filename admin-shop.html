@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://res.cloudinary.com">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#1a1a2e">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-shop">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-shop-presets">
 </head>
 <body>
 <nav class="navbar" id="navbar"></nav>
@@ -94,6 +94,7 @@
         <div class="form-group">
           <label class="form-label">Product Images *</label>
           <div class="product-image-inputs" id="product-image-inputs"></div>
+          <div class="product-preset-bank" id="product-preset-bank"></div>
         </div>
         <button class="btn btn-primary btn-full btn-lg" id="product-submit" type="submit">Add Product to Store</button>
         <button class="btn btn-secondary btn-full hidden" id="product-cancel" type="button">Cancel Edit</button>
@@ -114,7 +115,7 @@
 
 <div id="toast-container"></div>
 <script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
-<script src="js/app.js?v=20260519-shop" defer></script>
+<script src="js/app.js?v=20260519-shop-presets" defer></script>
 <script type="module" defer>
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -154,11 +155,14 @@ function initForm() {
     </div>`).join('');
   document.querySelectorAll('[data-image-index]').forEach(input => input.addEventListener('change', handleImageSelect));
   document.querySelectorAll('[data-image-url-index]').forEach(input => input.addEventListener('input', handleRemoteImageUrl));
+  document.getElementById('product-category').addEventListener('change', renderPresetImageBank);
+  document.getElementById('product-preset-bank').addEventListener('click', handlePresetClick);
   document.getElementById('buying-price').addEventListener('input', updateSellingPreview);
   document.getElementById('product-description').addEventListener('input', e => document.getElementById('desc-count').textContent = `${e.target.value.length}/300`);
   document.getElementById('product-search').addEventListener('input', renderProductsTable);
   document.getElementById('product-form').addEventListener('submit', saveProduct);
   document.getElementById('product-cancel').addEventListener('click', resetForm);
+  renderPresetImageBank();
   updateSellingPreview();
 }
 
@@ -176,9 +180,69 @@ function handleRemoteImageUrl(e) {
   const index = Number(e.target.dataset.imageUrlIndex);
   const url = e.target.value.trim();
   remoteImageUrls[index] = url;
-  if (!url) return;
+  if (!url) {
+    if (!existingImages[index]) document.getElementById(`preview-${index}`).removeAttribute('src');
+    document.getElementById(`upload-status-${index}`).textContent = '';
+    return;
+  }
   document.getElementById(`preview-${index}`).src = url;
   document.getElementById(`upload-status-${index}`).textContent = 'Online image URL ready';
+}
+
+function setRemoteImageUrl(index, url, statusText='HD preset image selected') {
+  const urlInput = document.querySelector(`[data-image-url-index="${index}"]`);
+  const fileInput = document.querySelector(`[data-image-index="${index}"]`);
+  if (!urlInput || !fileInput) return;
+  selectedFiles[index] = null;
+  remoteImageUrls[index] = url;
+  fileInput.value = '';
+  urlInput.value = url;
+  document.getElementById(`preview-${index}`).src = url;
+  document.getElementById(`upload-status-${index}`).textContent = statusText;
+}
+
+function renderPresetImageBank() {
+  const bank = document.getElementById('product-preset-bank');
+  if (!bank) return;
+  const category = document.getElementById('product-category').value || PRODUCT_CATEGORIES[0];
+  const presets = (PRODUCT_IMAGE_PRESETS?.[category] || PRODUCT_IMAGE_PRESETS?.Other || []).slice(0, 5);
+  if (!presets.length) {
+    bank.innerHTML = '';
+    return;
+  }
+  bank.innerHTML = `
+    <div class="preset-bank-head">
+      <div>
+        <strong>HD image presets for ${escapeHTML(category)}</strong>
+        <p>5 online options for your JBEE product details. Products save up to 4 images.</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" type="button" data-preset-fill>Use first 4</button>
+    </div>
+    <div class="preset-image-grid">
+      ${presets.map((url, index) => `
+        <button class="preset-image-card" type="button" data-preset-url="${escapeHTML(url)}" aria-label="Use HD ${escapeHTML(category)} image ${index + 1}">
+          <img src="${escapeHTML(url)}" alt="${escapeHTML(category)} HD preset ${index + 1}" loading="lazy">
+          <span>HD ${index + 1}</span>
+        </button>
+      `).join('')}
+    </div>`;
+}
+
+function handlePresetClick(e) {
+  const fillBtn = e.target.closest('[data-preset-fill]');
+  const category = document.getElementById('product-category').value || PRODUCT_CATEGORIES[0];
+  const presets = (PRODUCT_IMAGE_PRESETS?.[category] || PRODUCT_IMAGE_PRESETS?.Other || []).slice(0, 5);
+  if (fillBtn) {
+    presets.slice(0, 4).forEach((url, index) => setRemoteImageUrl(index, url, `HD preset ${index + 1} selected`));
+    toast(`Loaded 4 ${category} HD images into this product.`, 'success');
+    return;
+  }
+  const card = e.target.closest('[data-preset-url]');
+  if (!card) return;
+  const targetIndex = [0, 1, 2, 3].find(i => !remoteImageUrls[i] && !selectedFiles[i] && !existingImages[i]);
+  const slot = typeof targetIndex === 'number' ? targetIndex : 0;
+  setRemoteImageUrl(slot, card.dataset.presetUrl, `HD preset saved to image ${slot + 1}`);
+  toast(`Preset image added to image ${slot + 1}.`, 'success');
 }
 
 function sellingPrice() {
@@ -330,6 +394,7 @@ window.editProduct = function(id) {
   document.getElementById('product-id').value = p.id;
   document.getElementById('product-name').value = p.name;
   document.getElementById('product-category').value = p.category;
+  renderPresetImageBank();
   document.getElementById('product-description').value = p.description || '';
   document.getElementById('desc-count').textContent = `${(p.description || '').length}/300`;
   document.getElementById('buying-price').value = p.buyingPrice;
@@ -387,6 +452,7 @@ function resetForm() {
     document.getElementById(`upload-status-${i}`).textContent = '';
   }
   document.getElementById('desc-count').textContent = '0/300';
+  renderPresetImageBank();
   updateSellingPreview();
 }
 </script>
