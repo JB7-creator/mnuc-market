@@ -360,9 +360,8 @@ function normalizeListingSellerFields(listing={}) {
   const contact = listing.sellerContact || listing.sellerPhone || listing.contact || '';
   const location = listing.location || {};
   const address = location.address || listing.locationAddress || listing.address || 'Mama Ngina University area';
-  const fallbackImages = DEFAULT_LISTING_IMAGES[listing.category] || DEFAULT_LISTING_IMAGES.other;
   const rawImages = Array.isArray(listing.images) ? listing.images.filter(Boolean) : [];
-  const images = [...rawImages, ...fallbackImages].slice(0, 3);
+  const images = rawImages.slice(0, 6);
   const description = listing.description || DEFAULT_LISTING_DESCRIPTIONS[listing.category] || DEFAULT_LISTING_DESCRIPTIONS.other;
 
   return {
@@ -380,7 +379,7 @@ function normalizeListingSellerFields(listing={}) {
     description,
     isPremiumSeller: Boolean(listing.isPremiumSeller || listing.sellerPremium),
     sellerVerified: Boolean(listing.sellerVerified || listing.verifiedSeller || listing.verified),
-    imageAttribution: listing.imageAttribution || 'Fallback marketplace images are optimized remote web images. Replace with verified seller photos where possible.',
+    imageAttribution: listing.imageAttribution || 'Images are seller-provided where available.',
     priceSource: listing.priceSource || 'seller-provided'
   };
 }
@@ -608,7 +607,7 @@ function listingCardHTML(listing) {
   const listingId = escapeHTML(listing.id || '');
   const img  = listing.images?.[0]
     ? `<img class="listing-img" src="${escapeHTML(cloudinaryFetchUrl(listing.images[0], 400))}" ${responsiveImageAttrs(listing.images[0])} alt="${escapeHTML(listing.title)}" loading="lazy" decoding="async">`
-    : `<div class="listing-img-placeholder">${cat.icon}</div>`;
+    : `<div class="listing-img-placeholder"><img src="${MNUC_LOGO}" alt="" class="listing-placeholder-logo" loading="lazy" decoding="async"><span>Photo pending</span></div>`;
   const promo = isPromotionActive(listing) ? `<div class="promoted-ribbon">PROMOTED</div>` : '';
   const condBadge = listing.condition
     ? `<span class="badge ${listing.condition==='Brand New'?'badge-green':'badge-navy'}">${listing.condition}</span>` : '';

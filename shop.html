@@ -145,31 +145,44 @@ document.getElementById('shop-tabs').addEventListener('click', e => {
   renderProducts();
 });
 document.getElementById('shop-sort').addEventListener('change', renderProducts);
-renderCategoryShowcase();
 
 function renderCategoryShowcase() {
   const shell = document.getElementById('shop-category-showcase');
-  const presets = typeof PRODUCT_IMAGE_PRESETS !== 'undefined' ? PRODUCT_IMAGE_PRESETS : {};
-  const categories = PRODUCT_CATEGORIES.filter(category => category !== 'Other' && Array.isArray(presets[category]));
-  if (!shell || !categories.length) return;
+  if (!shell) return;
+  const groups = PRODUCT_CATEGORIES
+    .filter(category => category !== 'Other')
+    .map(category => ({
+      category,
+      images: products
+        .filter(product => product.active !== false && product.category === category)
+        .flatMap(product => product.images || [])
+        .filter(Boolean)
+        .slice(0, 5)
+    }))
+    .filter(group => group.images.length);
+  if (!groups.length) {
+    shell.innerHTML = '';
+    shell.style.display = 'none';
+    return;
+  }
+  shell.style.display = 'block';
   shell.innerHTML = `
     <div class="store-preview-head">
       <div>
         <h2 class="section-title">Shop by Category</h2>
-        <p>Browse JBEE's Nairobi CBD product categories before ordering on WhatsApp.</p>
+        <p>Browse categories using real product photos from JBEE's store.</p>
       </div>
     </div>
     <div class="shop-category-gallery">
-      ${categories.map(category => {
-        const images = presets[category].slice(0, 5);
+      ${groups.map(({ category, images }) => {
         return `
           <button class="shop-category-tile" type="button" data-showcase-category="${escapeHTML(category)}">
             <span class="shop-category-mosaic">
-              ${images.map(url => `<img src="${escapeHTML(url)}" alt="${escapeHTML(category)} placeholder product photo" loading="lazy">`).join('')}
+              ${images.map(url => `<img src="${escapeHTML(url)}" alt="${escapeHTML(category)} product photo" loading="lazy">`).join('')}
             </span>
             <span class="shop-category-copyline">
               <strong>${escapeHTML(category)}</strong>
-              <small>${images.length} HD photos</small>
+              <small>${images.length} photos</small>
             </span>
           </button>`;
       }).join('')}
@@ -192,6 +205,7 @@ async function loadProducts() {
     const snap = await getDocs(query(collection(db, 'products'), where('active', '==', true), limit(120)));
     products = snap.docs.map(d => normalizeProduct({ id: d.id, ...d.data() }));
     window.productStoreProducts = products;
+    renderCategoryShowcase();
     renderProducts();
     const target = new URLSearchParams(window.location.search).get('product');
     if (target && products.some(p => p.id === target)) openProductModal(target);

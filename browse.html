@@ -434,7 +434,7 @@ async function loadListings(append=false) {
     const filtered = filterAndSortListings();
 
     if (!filtered.length) {
-      grid.innerHTML = emptyState('🛒','No listings here yet','Be the first to post something!','<a href="post.html" class="btn btn-primary mt-2">Post a Listing</a>');
+      grid.innerHTML = emptyState('📦','No listings here yet','Be the first to post something!','<a href="post.html" class="btn btn-primary mt-2">Post a Listing</a>');
       document.getElementById('results-count').textContent = '0 results';
       document.getElementById('load-more-btn').style.display='none';
       return;
