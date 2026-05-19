@@ -12,6 +12,7 @@ service cloud.firestore {
       return isLoggedIn()
         && request.auth.token.email_verified == true
         && request.auth.token.email in [
+          'billyelcie7@gmail.com',
           'info@jbeecreations.co.ke'
         ];
     }
