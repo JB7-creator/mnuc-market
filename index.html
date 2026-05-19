@@ -32,7 +32,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
 <meta name="theme-color" content="#1a1a2e">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-shop">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-mvp">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MNUC Market","url":"https://mnuc-marketplace.netlify.app/","potentialAction":{"@type":"SearchAction","target":"https://mnuc-marketplace.netlify.app/browse.html?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineBusiness","name":"MNUC Market","url":"https://mnuc-marketplace.netlify.app/","telephone":"+254716356483","email":"info@jbeecreations.co.ke","priceRange":"KES 0 - KES 50000","currenciesAccepted":"KES","address":{"@type":"PostalAddress","addressLocality":"Juja","addressRegion":"Kiambu County","addressCountry":"KE"}}</script>
 <!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
@@ -245,6 +245,38 @@
   <section class="section-sm" id="promoted-section" style="display:none">
     <div class="section-title">Promoted Listings</div>
     <div class="listings-grid" id="promoted-listings"></div>
+  </section>
+
+  <hr class="divider">
+
+  <section class="section-sm" id="new-today-section" style="display:none">
+    <div class="store-preview-head">
+      <div>
+        <div class="section-title" style="margin-bottom:0">New on Campus Today</div>
+        <p>Fresh listings students posted today. Check often before the good stuff disappears.</p>
+      </div>
+      <a href="browse.html" class="btn btn-secondary">See More</a>
+    </div>
+    <div class="listings-grid" id="new-today-listings"></div>
+  </section>
+
+  <section class="section-sm" id="student-deals-section" style="display:none">
+    <div class="store-preview-head">
+      <div>
+        <div class="section-title" style="margin-bottom:0">Student Budget Finds</div>
+        <p>Useful campus items under KES 500 for quick wins between classes.</p>
+      </div>
+      <a href="browse.html" class="btn btn-secondary">Browse Deals</a>
+    </div>
+    <div class="listings-grid" id="student-deals-listings"></div>
+  </section>
+
+  <section class="section-sm trust-habit-strip">
+    <div>
+      <strong>Built for safer campus trade</strong>
+      <span>Verified seller badges, report tools, reviews, WhatsApp contact and MNUC gate meetups help students buy with confidence.</span>
+    </div>
+    <a href="dashboard.html?tab=profile" class="btn btn-primary">Get Verified</a>
   </section>
 
   <hr class="divider">
@@ -465,11 +497,11 @@
 <footer class="footer" id="footer"></footer>
 <div id="toast-container"></div>
 <script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
-<script src="js/app.js?v=20260519-shop" defer></script>
+<script src="js/app.js?v=20260519-mvp" defer></script>
 <script type="module" defer>
 import { initializeApp }                                    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged }                      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, query, where, orderBy, limit, getDocs, getCountFromServer, addDoc, serverTimestamp, doc, getDoc, setDoc, updateDoc, increment }
+import { getFirestore, collection, query, where, orderBy, limit, getDocs, getCountFromServer, addDoc, serverTimestamp, doc, getDoc, setDoc, updateDoc, increment, deleteDoc }
                                                             from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const app  = initializeApp(FIREBASE_CONFIG);
@@ -483,8 +515,43 @@ onAuthStateChanged(auth, user => {
   currentUser = user;
   renderNavbar(user);
   renderFooter();
+  syncSavedListings();
   loadStats();
 });
+
+async function syncSavedListings() {
+  if (!currentUser) { refreshSavedButtons(); return; }
+  try {
+    const snap = await getDocs(query(collection(db,'users',currentUser.uid,'saved'), limit(100)));
+    setSavedListingIdsLocal(snap.docs.map(d => d.id));
+    refreshSavedButtons();
+  } catch(e) {
+    refreshSavedButtons();
+  }
+}
+
+window.toggleSaveListing = async function(listingId) {
+  if (!currentUser) {
+    toast('Login to save listings to your dashboard.', 'info');
+    setTimeout(() => navigate('login.html'), 700);
+    return;
+  }
+  const saved = isListingSaved(listingId);
+  try {
+    if (saved) {
+      await deleteDoc(doc(db,'users',currentUser.uid,'saved',listingId));
+      setSavedListingIdsLocal(getSavedListingIdsLocal().filter(id => id !== listingId));
+      toast('Removed from saved items.', 'success');
+    } else {
+      await setDoc(doc(db,'users',currentUser.uid,'saved',listingId), { listingId, createdAt: serverTimestamp() });
+      setSavedListingIdsLocal([...getSavedListingIdsLocal(), listingId]);
+      toast('Saved to your dashboard.', 'success');
+    }
+    refreshSavedButtons();
+  } catch(e) {
+    toast('Could not update saved items. Try again.', 'error');
+  }
+};
 
 // Professional e-commerce category navigation with real-photo styling.
 const HOME_CATEGORY_CARDS = [
@@ -559,6 +626,7 @@ async function loadFresherListings() {
     el.innerHTML = fresherListings.length === 0
       ? emptyState('Beddings','No fresher listings yet','Be the first to post!','<a href="post.html" class="btn btn-primary mt-2">Post Now</a>')
       : fresherListings.map(l=>listingCardHTML(l)).join('');
+    refreshSavedButtons();
   } catch(e) { el.innerHTML = `<p style="color:var(--text2);padding:20px">Could not load listings.</p>`; }
 }
 
@@ -569,10 +637,30 @@ async function loadPromoted() {
     if (promoted.length) {
       document.getElementById('promoted-section').style.display = 'block';
       document.getElementById('promoted-listings').innerHTML = promoted.map(l=>listingCardHTML(l)).join('');
+      refreshSavedButtons();
     }
   } catch(e) {}
 }
 loadPromoted();
+
+async function loadMvpHabitSections() {
+  try {
+    const snap = await getDocs(query(collection(db,'listings'), where('status','==','active'), limit(32)));
+    const rows = sortMarketplaceListings(snap.docs.map(d=>normalizeListingSellerFields({id:d.id,...d.data()})));
+    const newToday = rows.filter(l => isTodayTimestamp(l.createdAt)).slice(0, 4);
+    const budget = rows.filter(l => Number(l.price || 0) > 0 && Number(l.price || 0) <= 500).slice(0, 4);
+    if (newToday.length) {
+      document.getElementById('new-today-section').style.display = 'block';
+      document.getElementById('new-today-listings').innerHTML = newToday.map(l=>listingCardHTML(l)).join('');
+    }
+    if (budget.length) {
+      document.getElementById('student-deals-section').style.display = 'block';
+      document.getElementById('student-deals-listings').innerHTML = budget.map(l=>listingCardHTML(l)).join('');
+    }
+    refreshSavedButtons();
+  } catch(e) {}
+}
+loadMvpHabitSections();
 
 async function loadRecent() {
   const el = document.getElementById('recent-listings');
@@ -582,6 +670,7 @@ async function loadRecent() {
     el.innerHTML = recentListings.length === 0
       ? emptyState('📦','No listings yet','Be the first seller on MNUC Market!','<a href="post.html" class="btn btn-primary mt-2">Post First Listing</a>')
       : recentListings.map(l=>listingCardHTML(l)).join('');
+    refreshSavedButtons();
   } catch(e) { el.innerHTML = `<p style="color:var(--text2);padding:20px">Could not load listings.</p>`; }
 }
 loadRecent();
@@ -599,7 +688,7 @@ async function loadJbeeStorePreview() {
     if (!rows.length) return;
     window.productStoreProducts = rows;
     section.style.display = 'block';
-    document.getElementById('jbee-store-divider').style.display = 'block';
+    document.getElementById('jbee-store-divider')?.style.setProperty('display', 'block');
     grid.innerHTML = rows.map(p => productCardHTML(p, { compact: true })).join('');
   } catch(e) {}
 }

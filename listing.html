@@ -31,7 +31,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
 <meta name="theme-color" content="#1a1a2e">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-shop">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-mvp">
 <!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
 <!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
 <!-- CODEX FIX: Repaired mojibake in rendered text. -->
@@ -103,11 +103,11 @@
 <footer class="footer" id="footer"></footer>
 <div id="toast-container"></div>
 <script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
-<script src="js/app.js?v=20260519-shop" defer></script>
+<script src="js/app.js?v=20260519-mvp" defer></script>
 <script type="module" defer>
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, updateDoc, increment, collection, query, where, limit, getDocs, addDoc, serverTimestamp }
+import { getFirestore, doc, getDoc, updateDoc, increment, collection, query, where, limit, getDocs, addDoc, serverTimestamp, setDoc, deleteDoc }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const app  = initializeApp(FIREBASE_CONFIG);
@@ -126,6 +126,7 @@ onAuthStateChanged(auth, u => {
   currentUser = u;
   renderNavbar(u);
   renderFooter();
+  syncSavedListing();
   if (listing) renderListing(document.getElementById('listing-page'), listing);
 });
 
@@ -160,6 +161,20 @@ async function loadListing() {
     loadRelated();
   } catch(e) {
     page.innerHTML = `<div class="empty-state"><div class="empty-icon">!</div><h3>Error</h3><p>${escapeHTML(e.message)}</p></div>`;
+  }
+}
+
+async function syncSavedListing() {
+  if (!currentUser || !id) { refreshSavedButtons(); return; }
+  try {
+    const savedSnap = await getDoc(doc(db,'users',currentUser.uid,'saved',id));
+    const current = new Set(getSavedListingIdsLocal());
+    if (savedSnap.exists()) current.add(id);
+    else current.delete(id);
+    setSavedListingIdsLocal([...current]);
+    refreshSavedButtons();
+  } catch(e) {
+    refreshSavedButtons();
   }
 }
 
@@ -225,6 +240,7 @@ function renderListing(page, l) {
       </div>
 
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+        <button class="btn btn-secondary btn-full" type="button" data-save-listing="${escapeHTML(l.id)}" aria-pressed="${isListingSaved(l.id) ? 'true' : 'false'}" onclick="toggleSaveListing('${escapeHTML(l.id)}')"><span data-save-label>${isListingSaved(l.id) ? 'Saved' : 'Save'}</span> Listing</button>
         ${!isOwner && sellerContact ? `<a href="${waLink(sellerContact, l.title)}" target="_blank" class="btn btn-wa btn-full btn-lg" onclick="trackContact()">Chat on WhatsApp</a>` : ''}
         ${!isOwner && l.category === 'rentals' ? `<button class="btn btn-secondary btn-full" onclick="payViewingDeposit()">Pay Viewing Deposit - KES 200</button>` : ''}
         ${actionHTML}
@@ -281,7 +297,31 @@ function setListingSeo(l) {
   const meta = document.querySelector('meta[name="description"]');
   if (meta) meta.content = (l.description || `Buy ${l.title || 'campus item'} near Mama Ngina University.`).slice(0,155);
   injectListingJsonLd(l);
+  refreshSavedButtons();
 }
+
+window.toggleSaveListing = async function(listingId) {
+  if (!currentUser) {
+    toast('Login to save listings to your dashboard.', 'info');
+    setTimeout(() => navigate('login.html'), 700);
+    return;
+  }
+  const saved = isListingSaved(listingId);
+  try {
+    if (saved) {
+      await deleteDoc(doc(db,'users',currentUser.uid,'saved',listingId));
+      setSavedListingIdsLocal(getSavedListingIdsLocal().filter(id => id !== listingId));
+      toast('Removed from saved items.', 'success');
+    } else {
+      await setDoc(doc(db,'users',currentUser.uid,'saved',listingId), { listingId, createdAt: serverTimestamp() });
+      setSavedListingIdsLocal([...getSavedListingIdsLocal(), listingId]);
+      toast('Saved to your dashboard.', 'success');
+    }
+    refreshSavedButtons();
+  } catch(e) {
+    toast('Could not update saved items. Try again.', 'error');
+  }
+};
 
 window.trackContact = function() {
   if (!listing) return;

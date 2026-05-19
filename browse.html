@@ -31,7 +31,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
 <meta name="theme-color" content="#1a1a2e">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-shop">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-mvp">
 <!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
 <!-- CODEX FIX: Bumped asset query string so localhost pulls updated JS/CSS. -->
 <!-- CODEX FIX: Repaired mojibake in rendered text. -->
@@ -118,6 +118,12 @@
       </div>
 
       <div class="active-filters" id="active-filters"></div>
+      <div class="quick-filter-row" id="quick-filter-row">
+        <button class="quick-filter-chip active" type="button" data-quick-filter="all" onclick="setQuickFilter('all')">All</button>
+        <button class="quick-filter-chip" type="button" data-quick-filter="today" onclick="setQuickFilter('today')">New Today</button>
+        <button class="quick-filter-chip" type="button" data-quick-filter="budget" onclick="setQuickFilter('budget')">Under KES 500</button>
+        <button class="quick-filter-chip" type="button" data-quick-filter="verified" onclick="setQuickFilter('verified')">Verified Sellers</button>
+      </div>
 
       <div class="listings-grid" id="listings-grid"></div>
       <div class="browse-load-more">
@@ -130,11 +136,11 @@
 <footer class="footer" id="footer"></footer>
 <div id="toast-container"></div>
 <script src="js/firebase-config.js?v=20260518-browsepremium" defer></script>
-<script src="js/app.js?v=20260519-shop" defer></script>
+<script src="js/app.js?v=20260519-mvp" defer></script>
 <script type="module" defer>
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, query, where, orderBy, limit, startAfter, getDocs, doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, query, where, orderBy, limit, startAfter, getDocs, doc, updateDoc, increment, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const app  = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(app);
@@ -147,11 +153,51 @@ let hasMoreListings = true;
 let partnerAds = [];
 let currentUser = null;
 let showingShop = false;
+let quickFilter = 'all';
 const INDEX_MISSING_RE = /requires an index|failed-precondition/i;
 // CODEX FIX: Detects missing Firestore index errors so Browse can fall back instead of breaking.
 
 window.doLogout = async () => { await getAuth(app).signOut(); window.location.reload(); };
-onAuthStateChanged(auth, u => { currentUser = u; renderNavbar(u); renderFooter(); });
+onAuthStateChanged(auth, u => {
+  currentUser = u;
+  renderNavbar(u);
+  renderFooter();
+  syncSavedListings();
+});
+
+async function syncSavedListings() {
+  if (!currentUser) { refreshSavedButtons(); return; }
+  try {
+    const snap = await getDocs(query(collection(db,'users',currentUser.uid,'saved'), limit(100)));
+    setSavedListingIdsLocal(snap.docs.map(d => d.id));
+    refreshSavedButtons();
+  } catch(e) {
+    refreshSavedButtons();
+  }
+}
+
+window.toggleSaveListing = async function(listingId) {
+  if (!currentUser) {
+    toast('Login to save listings to your dashboard.', 'info');
+    setTimeout(() => navigate('login.html'), 700);
+    return;
+  }
+  const saved = isListingSaved(listingId);
+  try {
+    if (saved) {
+      await deleteDoc(doc(db,'users',currentUser.uid,'saved',listingId));
+      setSavedListingIdsLocal(getSavedListingIdsLocal().filter(id => id !== listingId));
+      toast('Removed from saved items.', 'success');
+    } else {
+      await setDoc(doc(db,'users',currentUser.uid,'saved',listingId), { listingId, createdAt: serverTimestamp() });
+      setSavedListingIdsLocal([...getSavedListingIdsLocal(), listingId]);
+      toast('Saved to your dashboard.', 'success');
+    }
+    refreshSavedButtons();
+  } catch(e) {
+    toast('Could not update saved items. Try again.', 'error');
+  }
+};
 
 const catFilters = document.getElementById('cat-filters');
 catFilters.innerHTML = `
@@ -199,6 +245,8 @@ window.applyFilters = function() {
 
 window.clearFilters = function() {
   showingShop = false;
+  quickFilter = 'all';
+  document.querySelectorAll('[data-quick-filter]').forEach(btn => btn.classList.toggle('active', btn.dataset.quickFilter === 'all'));
   document.getElementById('shop-filter').checked = false;
   document.querySelectorAll('input[name=cat],input[name=cond]').forEach(cb=>cb.checked=false);
   document.getElementById('min-price').value='';
@@ -208,6 +256,12 @@ window.clearFilters = function() {
   hasMoreListings = true;
   allListings = [];
   loadListings(false);
+};
+
+window.setQuickFilter = function(filter) {
+  quickFilter = filter;
+  document.querySelectorAll('[data-quick-filter]').forEach(btn => btn.classList.toggle('active', btn.dataset.quickFilter === filter));
+  applyFilters();
 };
 
 window.loadMore = function() {
@@ -308,6 +362,9 @@ function filterAndSortListings() {
       if (!haystack.includes(q2)) return false;
     }
     if (l.promoted && l.promotedUntil && !isFutureTimestamp(l.promotedUntil)) return false;
+    if (quickFilter === 'today' && !isTodayTimestamp(l.createdAt)) return false;
+    if (quickFilter === 'budget' && (Number(l.price || 0) <= 0 || Number(l.price || 0) > 500)) return false;
+    if (quickFilter === 'verified' && !l.sellerVerified) return false;
     return true;
   });
 
@@ -342,6 +399,7 @@ async function loadListings(append=false) {
     }
 
     grid.innerHTML = injectPartnerBanners(filtered.map(l => listingCardHTML(l)));
+    refreshSavedButtons();
     document.getElementById('results-count').textContent = `${filtered.length} listing${filtered.length!==1?'s':''}`;
     const btn = document.getElementById('load-more-btn');
     btn.textContent = 'Load More Listings';

@@ -33,6 +33,11 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Saved listings
+    match /users/{userId}/saved/{listingId} {
+      allow read, create, update, delete: if isOwner(userId);
+    }
+
     // Listings
     match /listings/{listingId} {
       allow read: if true;

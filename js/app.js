@@ -40,6 +40,7 @@ const PRODUCT_CATEGORIES = [
 const PRODUCT_BADGES = ['', 'Fresher Pick', 'Hot', 'New', 'Limited'];
 const JBEE_WHATSAPP_PHONE = '254716356483';
 const DEFAULT_PRODUCT_DELIVERY = 'Delivered to MNUC Gate · 1-3 days';
+const SAVED_LISTINGS_KEY = 'mnuc_saved_listing_ids';
 const PRODUCT_IMAGE_PRESETS = {
   Beddings: [
     'https://images.pexels.com/photos/3847560/pexels-photo-3847560.jpeg?auto=compress&cs=tinysrgb&w=1400',
@@ -290,6 +291,40 @@ function navigate(page, params={}) { const u = new URL(page, window.location.ori
 function getParam(key) { return new URLSearchParams(window.location.search).get(key); }
 function loaderHTML(size='') { return `<div class="loading-screen"><div class="loader ${size}"></div><p>Loading...</p></div>`; }
 function emptyState(icon,title,sub,action='') { return `<div class="empty-state"><div class="empty-icon">${icon}</div><h3>${title}</h3><p>${sub}</p>${action}</div>`; }
+function getSavedListingIdsLocal() {
+  try { return JSON.parse(localStorage.getItem(SAVED_LISTINGS_KEY) || '[]').filter(Boolean); }
+  catch(e) { return []; }
+}
+function setSavedListingIdsLocal(ids=[]) {
+  const unique = [...new Set(ids.filter(Boolean))];
+  try { localStorage.setItem(SAVED_LISTINGS_KEY, JSON.stringify(unique)); } catch(e) {}
+  return unique;
+}
+function isListingSaved(listingId='') {
+  return getSavedListingIdsLocal().includes(String(listingId));
+}
+function refreshSavedButtons() {
+  if (typeof document === 'undefined') return;
+  const saved = new Set(getSavedListingIdsLocal());
+  document.querySelectorAll('[data-save-listing]').forEach(btn => {
+    const active = saved.has(btn.dataset.saveListing);
+    btn.classList.toggle('saved', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    const label = btn.querySelector('[data-save-label]');
+    if (label) label.textContent = active ? 'Saved' : 'Save';
+  });
+}
+function savedListingButtonHTML(listingId='') {
+  const id = escapeHTML(listingId);
+  const saved = isListingSaved(listingId);
+  return `<button class="save-listing-btn ${saved ? 'saved' : ''}" type="button" data-save-listing="${id}" aria-pressed="${saved ? 'true' : 'false'}" aria-label="${saved ? 'Remove saved listing' : 'Save listing'}" onclick="event.stopPropagation(); toggleSaveListing('${id}')"><span data-save-label>${saved ? 'Saved' : 'Save'}</span></button>`;
+}
+if (typeof window !== 'undefined' && !window.toggleSaveListing) {
+  window.toggleSaveListing = function() {
+    toast('Login to save listings to your dashboard.', 'info');
+    setTimeout(() => navigate('login.html'), 700);
+  };
+}
 function formatWhatsAppPhone(phone='') {
   let digits = String(phone).replace(/\D/g, '');
   if (digits.startsWith('0')) digits = `254${digits.slice(1)}`;
@@ -361,6 +396,16 @@ function isFutureTimestamp(value) {
   return millis > Date.now();
 }
 
+function isTodayTimestamp(value) {
+  const millis = toMillis(value);
+  if (!millis) return false;
+  const date = new Date(millis);
+  const now = new Date();
+  return date.getFullYear() === now.getFullYear()
+    && date.getMonth() === now.getMonth()
+    && date.getDate() === now.getDate();
+}
+
 function isPromotionActive(listing={}) {
   return Boolean(listing.promoted && (!listing.promotedUntil || isFutureTimestamp(listing.promotedUntil)));
 }
@@ -381,6 +426,7 @@ function sellerTrustBadges(listing={}) {
   const badges = [];
   if (listing.isPremiumSeller) badges.push('<span class="badge badge-purple">Premium Seller</span>');
   if (listing.sellerVerified) badges.push('<span class="badge badge-green seller-verified-badge">Verified Seller</span>');
+  if (isTodayTimestamp(listing.createdAt)) badges.push('<span class="badge badge-blue">New Today</span>');
   return badges.join(' ');
 }
 
@@ -557,6 +603,7 @@ function listingCardHTML(listing) {
   listing = normalizeListingSellerFields(listing);
   const cat  = getCat(listing.category);
   const sellerContact = listing.sellerContact || listing.sellerPhone || '';
+  const listingId = escapeHTML(listing.id || '');
   const img  = listing.images?.[0]
     ? `<img class="listing-img" src="${escapeHTML(cloudinaryFetchUrl(listing.images[0], 400))}" ${responsiveImageAttrs(listing.images[0])} alt="${escapeHTML(listing.title)}" loading="lazy" decoding="async">`
     : `<div class="listing-img-placeholder">${cat.icon}</div>`;
@@ -571,9 +618,10 @@ function listingCardHTML(listing) {
   const whatsappAction = sellerContact
     ? `<a class="btn btn-wa btn-sm listing-wa-btn" href="${waLink(sellerContact, listing.title)}" target="_blank" rel="noreferrer" onclick="event.stopPropagation()">WhatsApp Seller</a>`
     : '';
+  const safetyLine = listing.sellerVerified ? 'Verified seller' : 'Meet at MNUC gate';
   return `
-  <div class="listing-card" role="link" tabindex="0" onclick="navigate('listing.html',{id:'${escapeHTML(listing.id)}'})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigate('listing.html',{id:'${escapeHTML(listing.id)}'})}">
-    <div style="position:relative">${img}${promo}</div>
+  <div class="listing-card" role="link" tabindex="0" onclick="navigate('listing.html',{id:'${listingId}'})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigate('listing.html',{id:'${listingId}'})}">
+    <div style="position:relative">${img}${promo}${savedListingButtonHTML(listing.id)}</div>
     <div class="listing-body">
       <div class="listing-cat">${cat.icon} ${cat.name}</div>
       <div class="listing-title">${escapeHTML(listing.title)}</div>
@@ -587,6 +635,7 @@ function listingCardHTML(listing) {
         </div>
         <div class="listing-badges">${sellerTrustBadges(listing)}${stockBadge}${condBadge}</div>
       </div>
+      <div class="listing-trust-line">${escapeHTML(safetyLine)} · ${timeAgo(toMillis(listing.createdAt)) || 'Recently posted'} · Pay after confirming</div>
       ${whatsappAction}
     </div>
   </div>`;
@@ -1004,7 +1053,13 @@ if (typeof module !== 'undefined') {
     PRODUCT_CATEGORIES,
     PRODUCT_IMAGE_PRESETS,
     LISTING_REQUIRED_FIELDS,
+    SAVED_LISTINGS_KEY,
     escapeHTML,
+    getSavedListingIdsLocal,
+    setSavedListingIdsLocal,
+    isListingSaved,
+    refreshSavedButtons,
+    isTodayTimestamp,
     normalizeListingSellerFields,
     normalizeProduct,
     productCardHTML,
