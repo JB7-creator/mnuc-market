@@ -32,7 +32,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="https://mnu.ac.ke/wp-content/uploads/2022/02/cropped-mamangina_1.png">
 <meta name="theme-color" content="#1a1a2e">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-mobile">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-shop">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MNUC Market","url":"https://mnuc-marketplace.netlify.app/","potentialAction":{"@type":"SearchAction","target":"https://mnuc-marketplace.netlify.app/browse.html?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineBusiness","name":"MNUC Market","url":"https://mnuc-marketplace.netlify.app/","telephone":"+254716356483","email":"info@jbeecreations.co.ke","priceRange":"KES 0 - KES 50000","currenciesAccepted":"KES","address":{"@type":"PostalAddress","addressLocality":"Juja","addressRegion":"Kiambu County","addressCountry":"KE"}}</script>
 <!-- CODEX FIX: HTML metadata uses working favicon/OG assets and deferred shared scripts. -->
@@ -257,6 +257,19 @@
 
   <hr class="divider">
 
+  <section class="section-sm" id="jbee-store-preview" style="display:none">
+    <div class="store-preview-head">
+      <div>
+        <div class="section-title" style="margin-bottom:0">🛍️ JBEE Store — Delivered to Your Campus</div>
+        <p>Affordable products sourced from Nairobi CBD. Order via WhatsApp, delivered to MNUC gate.</p>
+      </div>
+      <a href="shop.html" class="btn btn-primary">Shop All Products →</a>
+    </div>
+    <div class="products-grid" id="jbee-store-products"></div>
+  </section>
+
+  <hr class="divider">
+
   <!-- How it works -->
   <section class="section-sm">
     <div class="section-title">How MNUC Market Works</div>
@@ -452,7 +465,7 @@
 <footer class="footer" id="footer"></footer>
 <div id="toast-container"></div>
 <script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
-<script src="js/app.js?v=20260519-mobile" defer></script>
+<script src="js/app.js?v=20260519-shop" defer></script>
 <script type="module" defer>
 import { initializeApp }                                    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged }                      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -572,6 +585,37 @@ async function loadRecent() {
   } catch(e) { el.innerHTML = `<p style="color:var(--text2);padding:20px">Could not load listings.</p>`; }
 }
 loadRecent();
+
+async function loadJbeeStorePreview() {
+  const section = document.getElementById('jbee-store-preview');
+  const grid = document.getElementById('jbee-store-products');
+  if (!section || !grid) return;
+  try {
+    const snap = await getDocs(query(collection(db,'products'), where('active','==',true), limit(12)));
+    const rows = snap.docs
+      .map(d => normalizeProduct({ id: d.id, ...d.data() }))
+      .sort((a,b) => toMillis(b.createdAt) - toMillis(a.createdAt))
+      .slice(0, 4);
+    if (!rows.length) return;
+    window.productStoreProducts = rows;
+    section.style.display = 'block';
+    document.getElementById('jbee-store-divider').style.display = 'block';
+    grid.innerHTML = rows.map(p => productCardHTML(p, { compact: true })).join('');
+  } catch(e) {}
+}
+loadJbeeStorePreview();
+
+window.orderProduct = async function(productId) {
+  const product = window.productStoreProducts?.find(p => p.id === productId);
+  if (!product || product.stock <= 0) { toast('This product is out of stock.', 'info'); return; }
+  window.open(productOrderUrl(product), '_blank', 'noopener');
+  try {
+    await updateDoc(doc(db,'products',productId), { sold: increment(1) });
+    product.sold = Number(product.sold || 0) + 1;
+  } catch(e) {
+    console.warn('Could not increment product sold counter', e);
+  }
+};
 
 async function loadStats() {
   try {

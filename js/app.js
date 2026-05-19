@@ -33,6 +33,19 @@ const CATEGORIES = [
 ];
 // CODEX FIX: Replaced mojibake category symbols with valid UTF-8 characters.
 
+const PRODUCT_CATEGORIES = [
+  'Beddings', 'Fashion', 'Jewellery', 'Beauty', 'Perfumes',
+  'Shoes', 'Bags', 'Electronics', 'Accessories', 'Other'
+];
+const PRODUCT_BADGES = ['', 'Fresher Pick', 'Hot', 'New', 'Limited'];
+const JBEE_WHATSAPP_PHONE = '254716356483';
+const DEFAULT_PRODUCT_DELIVERY = 'Delivered to MNUC Gate · 1-3 days';
+if (typeof window !== 'undefined') {
+  window.PRODUCT_CATEGORIES = PRODUCT_CATEGORIES;
+  window.PRODUCT_BADGES = PRODUCT_BADGES;
+  window.DEFAULT_PRODUCT_DELIVERY = DEFAULT_PRODUCT_DELIVERY;
+}
+
 const CONDITION_OPTIONS = ['Brand New', 'Like New', 'Good', 'Fair', 'For Parts'];
 const YEAR_OPTIONS      = ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Postgraduate', 'Staff'];
 const COURSES = [
@@ -298,6 +311,77 @@ function sellerTrustBadges(listing={}) {
   return badges.join(' ');
 }
 
+function normalizeProduct(product={}) {
+  const buyingPrice = Number(product.buyingPrice || 0);
+  const sellingPrice = Number(product.sellingPrice || Math.ceil(buyingPrice * 1.45) || 0);
+  const images = Array.isArray(product.images) ? product.images.filter(Boolean).slice(0, 4) : [];
+  return {
+    ...product,
+    name: product.name || product.title || 'Store product',
+    description: product.description || '',
+    category: PRODUCT_CATEGORIES.includes(product.category) ? product.category : 'Other',
+    buyingPrice,
+    sellingPrice,
+    images,
+    stock: Number(product.stock || 0),
+    sold: Number(product.sold || 0),
+    whatsappOrder: product.whatsappOrder !== false,
+    deliveryInfo: product.deliveryInfo || DEFAULT_PRODUCT_DELIVERY,
+    badge: PRODUCT_BADGES.includes(product.badge) ? product.badge : '',
+    active: product.active !== false
+  };
+}
+
+function productOrderUrl(product={}) {
+  const p = normalizeProduct(product);
+  const message = `Hi JBEE, I want to order: ${p.name} — KES ${Number(p.sellingPrice || 0)}. Please confirm stock and delivery to MNUC gate.`;
+  return `https://wa.me/${JBEE_WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+}
+
+function productBadgeClass(badge='') {
+  return {
+    'Fresher Pick': 'product-badge-fresher',
+    Hot: 'product-badge-hot',
+    New: 'product-badge-new',
+    Limited: 'product-badge-limited'
+  }[badge] || '';
+}
+
+function productStockHTML(product={}) {
+  const p = normalizeProduct(product);
+  if (p.stock <= 0) return '<span class="product-stock product-stock-out">Out of Stock</span>';
+  if (p.stock <= 3) return `<span class="product-stock product-stock-low">Only ${p.stock} left!</span>`;
+  return `<span class="product-stock product-stock-ok">${p.stock} in stock</span>`;
+}
+
+function productCardHTML(product={}, options={}) {
+  const p = normalizeProduct(product);
+  const id = escapeHTML(p.id || '');
+  const name = escapeHTML(p.name);
+  const price = Number(p.sellingPrice || 0);
+  const image = p.images[0] || '';
+  const badge = p.badge ? `<span class="product-badge ${productBadgeClass(p.badge)}">${escapeHTML(p.badge)}</span>` : '';
+  const soldOut = p.stock <= 0;
+  const media = image
+    ? `<img src="${escapeHTML(image)}" alt="${name}" loading="lazy" decoding="async">`
+    : '<div class="product-image-missing">Image pending</div>';
+  const compact = options.compact ? ' product-card-compact' : '';
+  return `
+  <article class="product-card${compact}" data-product-id="${id}">
+    <button class="product-media" type="button" onclick="openProductModal('${id}')" aria-label="View ${name}">
+      ${media}
+      ${badge}
+      ${soldOut ? '<span class="product-soldout-overlay">Out of Stock</span>' : ''}
+    </button>
+    <div class="product-card-body">
+      <button class="product-title-btn" type="button" onclick="openProductModal('${id}')">${name}</button>
+      <div class="product-price">${formatKES(price)}</div>
+      ${productStockHTML(p)}
+      <button class="btn ${soldOut ? 'btn-secondary' : 'btn-wa'} product-order-btn" type="button" ${soldOut ? 'disabled' : ''} onclick="event.stopPropagation(); orderProduct('${id}')">${soldOut ? 'Out of Stock' : 'Order on WhatsApp'}</button>
+    </div>
+  </article>`;
+}
+
 function sellerVerificationHTML(listing={}) {
   return listing.sellerVerified
     ? '<div class="trust-note trust-good">Verified Student</div>'
@@ -460,6 +544,7 @@ function renderNavbar(user) {
     <div class="navbar-actions">
       <a href="index.html" class="nav-link">Home</a>
       <a href="browse.html" class="nav-link">Browse</a>
+      <a href="shop.html" class="nav-link">Shop 🛍️</a>
       <a href="events.html" class="nav-link">Events</a>
       <a href="deals.html" class="nav-link">Deals</a>
       ${user ? `<a href="post.html" class="btn btn-primary btn-sm">${iconHTML('plus')} Post</a>` : ''}
@@ -488,6 +573,7 @@ function renderNavbar(user) {
         <nav class="mobile-nav-links" aria-label="Mobile navigation">
           <a href="index.html">Home</a>
           <a href="browse.html">Browse</a>
+          <a href="shop.html">Shop 🛍️</a>
           <a href="events.html">Events</a>
           <a href="deals.html">Deals</a>
           <a href="post.html">Post Listing</a>
@@ -574,6 +660,16 @@ function doSearch(e) {
   const q = document.getElementById('nav-search-input')?.value.trim();
   if (q) navigate('browse.html', { q });
   return false;
+}
+
+function openProductModal(productId) {
+  navigate('shop.html', { product: productId });
+}
+
+function orderProduct(productId) {
+  const product = window.productStoreProducts?.find(p => p.id === productId);
+  if (product) window.open(productOrderUrl(product), '_blank', 'noopener');
+  else navigate('shop.html', { product: productId });
 }
 
 // --- Footer ---
@@ -832,9 +928,13 @@ if (typeof module !== 'undefined') {
   module.exports = {
     DEFAULT_LISTING_IMAGES,
     DEFAULT_LISTING_DESCRIPTIONS,
+    PRODUCT_CATEGORIES,
     LISTING_REQUIRED_FIELDS,
     escapeHTML,
     normalizeListingSellerFields,
+    normalizeProduct,
+    productCardHTML,
+    productOrderUrl,
     listingActionHTML,
     listingJsonLd,
     responsiveImageSrcset,

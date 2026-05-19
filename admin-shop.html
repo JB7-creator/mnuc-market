@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Store Admin - MNUC Market</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1a1a2e">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-shop">
+</head>
+<body>
+<nav class="navbar" id="navbar"></nav>
+
+<div class="admin-shop-shell" id="admin-panel" style="display:none">
+  <div class="admin-header">
+    <div>
+      <h1 class="admin-title">JBEE Store Admin</h1>
+      <p class="text-muted">Upload CBD-sourced products, protect the 45% margin, and manage WhatsApp-ready stock.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="admin.html" class="btn btn-secondary">Admin Panel</a>
+      <a href="shop.html" class="btn btn-primary">View Shop</a>
+    </div>
+  </div>
+
+  <div class="stats-grid admin-shop-stats">
+    <div class="stat-card"><div class="stat-label">Total Products</div><div class="stat-val" id="store-count">0</div></div>
+    <div class="stat-card"><div class="stat-label">Active</div><div class="stat-val" id="store-active">0</div></div>
+    <div class="stat-card"><div class="stat-label">Out of Stock</div><div class="stat-val" id="store-out">0</div></div>
+    <div class="stat-card"><div class="stat-label">Units Sold</div><div class="stat-val" id="store-sold">0</div></div>
+    <div class="stat-card"><div class="stat-label">Estimated Revenue</div><div class="stat-val" id="store-revenue">KES 0</div></div>
+    <div class="stat-card"><div class="stat-label">Estimated Profit</div><div class="stat-val" id="store-profit">KES 0</div></div>
+  </div>
+  <div class="card" style="margin-bottom:22px">
+    <strong id="store-running-count">You have 0 products in your store</strong>
+  </div>
+
+  <div class="admin-shop-grid">
+    <section class="card">
+      <div class="admin-header" style="margin-bottom:16px">
+        <div>
+          <h2 class="section-title" style="margin-bottom:0">Add New Product</h2>
+          <p class="text-muted" id="form-mode-label">Create a live JBEE Store product.</p>
+        </div>
+      </div>
+      <form class="admin-shop-form" id="product-form">
+        <input type="hidden" id="product-id">
+        <div class="form-group">
+          <label class="form-label">Product Name *</label>
+          <input class="form-input" id="product-name" required maxlength="90">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select class="form-select" id="product-category" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" id="product-description" maxlength="300" rows="4"></textarea>
+          <span class="form-hint" id="desc-count">0/300</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Buying Price — KES *</label>
+            <input class="form-input" id="buying-price" type="number" min="1" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stock Quantity</label>
+            <input class="form-input" id="product-stock" type="number" min="0" value="1">
+          </div>
+        </div>
+        <div class="admin-price-preview" id="selling-price-preview">Selling price (45% markup): KES 0</div>
+        <div class="form-group">
+          <label class="form-label">Delivery Info</label>
+          <input class="form-input" id="delivery-info" value="Delivered to MNUC Gate · 1-3 days">
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Badge</label>
+            <select class="form-select" id="product-badge">
+              <option value="">None</option>
+              <option>Fresher Pick</option>
+              <option>Hot</option>
+              <option>New</option>
+              <option>Limited</option>
+            </select>
+          </div>
+          <label class="filter-check" style="align-self:end"><input type="checkbox" id="product-active" checked> Active</label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Product Images *</label>
+          <div class="product-image-inputs" id="product-image-inputs"></div>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" id="product-submit" type="submit">Add Product to Store</button>
+        <button class="btn btn-secondary btn-full hidden" id="product-cancel" type="button">Cancel Edit</button>
+      </form>
+    </section>
+
+    <section>
+      <div class="card" style="margin-bottom:16px">
+        <div class="form-group">
+          <label class="form-label">Search Products</label>
+          <input class="form-input" id="product-search" placeholder="Search by name or category">
+        </div>
+      </div>
+      <div id="products-table"><div class="loading-screen"><div class="loader"></div></div></div>
+    </section>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
+<script src="js/app.js?v=20260519-shop" defer></script>
+<script type="module" defer>
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let products = [];
+let selectedFiles = [null, null, null, null];
+let existingImages = [];
+
+window.doLogout = async () => { await auth.signOut(); window.location.href = 'login.html'; };
+
+onAuthStateChanged(auth, async user => {
+  renderNavbar(user);
+  if (!user) { window.location.href = 'login.html'; return; }
+  const userSnap = await getDoc(doc(db, 'users', user.uid));
+  if (!userSnap.exists() || userSnap.data().role !== 'admin') { window.location.href = 'index.html'; return; }
+  document.getElementById('admin-panel').style.display = 'block';
+  initForm();
+  loadProducts();
+});
+
+function initForm() {
+  document.getElementById('product-category').innerHTML = PRODUCT_CATEGORIES.map(c => `<option>${c}</option>`).join('');
+  document.getElementById('product-image-inputs').innerHTML = [0,1,2,3].map(i => `
+    <div>
+      <label class="form-label">Image ${i + 1}${i === 0 ? ' (Main) *' : ''}</label>
+      <div class="product-image-row">
+        <input class="form-input" type="file" accept="image/*" data-image-index="${i}">
+        <img class="product-preview-thumb" id="preview-${i}" alt="">
+      </div>
+      <div class="upload-progress" id="upload-status-${i}"></div>
+    </div>`).join('');
+  document.querySelectorAll('[data-image-index]').forEach(input => input.addEventListener('change', handleImageSelect));
+  document.getElementById('buying-price').addEventListener('input', updateSellingPreview);
+  document.getElementById('product-description').addEventListener('input', e => document.getElementById('desc-count').textContent = `${e.target.value.length}/300`);
+  document.getElementById('product-search').addEventListener('input', renderProductsTable);
+  document.getElementById('product-form').addEventListener('submit', saveProduct);
+  document.getElementById('product-cancel').addEventListener('click', resetForm);
+  updateSellingPreview();
+}
+
+function handleImageSelect(e) {
+  const index = Number(e.target.dataset.imageIndex);
+  const file = e.target.files?.[0] || null;
+  selectedFiles[index] = file;
+  if (!file) return;
+  const preview = document.getElementById(`preview-${index}`);
+  preview.src = URL.createObjectURL(file);
+  document.getElementById(`upload-status-${index}`).textContent = 'Ready to upload';
+}
+
+function sellingPrice() {
+  return Math.ceil(Number(document.getElementById('buying-price').value || 0) * 1.45);
+}
+
+function updateSellingPreview() {
+  document.getElementById('selling-price-preview').textContent = `Selling price (45% markup): ${formatKES(sellingPrice())}`;
+}
+
+async function loadProducts() {
+  const table = document.getElementById('products-table');
+  table.innerHTML = '<div class="loading-screen"><div class="loader"></div></div>';
+  try {
+    const snap = await getDocs(query(collection(db, 'products'), orderBy('createdAt', 'desc')));
+    products = snap.docs.map(d => normalizeProduct({ id: d.id, ...d.data() }));
+    renderProductsTable();
+  } catch (e) {
+    table.innerHTML = `<div class="browse-error-card"><strong>Products could not load</strong><span>${escapeHTML(e.message)}</span></div>`;
+  }
+}
+
+function renderStats() {
+  const active = products.filter(p => p.active).length;
+  const out = products.filter(p => Number(p.stock || 0) <= 0).length;
+  const sold = products.reduce((sum, p) => sum + Number(p.sold || 0), 0);
+  const revenue = products.reduce((sum, p) => sum + Number(p.sold || 0) * Number(p.sellingPrice || 0), 0);
+  const profit = products.reduce((sum, p) => sum + Number(p.sold || 0) * (Number(p.sellingPrice || 0) - Number(p.buyingPrice || 0)), 0);
+  document.getElementById('store-count').textContent = products.length;
+  document.getElementById('store-active').textContent = active;
+  document.getElementById('store-out').textContent = out;
+  document.getElementById('store-sold').textContent = sold;
+  document.getElementById('store-revenue').textContent = formatKES(revenue);
+  document.getElementById('store-profit').textContent = formatKES(profit);
+  document.getElementById('store-running-count').textContent = `You have ${products.length} product${products.length === 1 ? '' : 's'} in your store`;
+  return { revenue, profit };
+}
+
+function renderProductsTable() {
+  const { revenue } = renderStats();
+  const term = document.getElementById('product-search').value.trim().toLowerCase();
+  const rows = products.filter(p => !term || `${p.name} ${p.category}`.toLowerCase().includes(term));
+  const table = document.getElementById('products-table');
+  if (!rows.length) {
+    table.innerHTML = emptyState('🛍️', 'No products found', 'Add a new product or adjust your search.');
+    return;
+  }
+  table.innerHTML = `
+  <div class="card" style="margin-bottom:12px"><strong>Estimated Revenue:</strong> ${formatKES(revenue)}</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Buying Price</th><th>Selling Price</th><th>Stock</th><th>Sold</th><th>Badge</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${rows.map(p => `
+        <tr>
+          <td><img class="td-img" src="${escapeHTML(p.images[0] || '')}" alt=""></td>
+          <td><strong>${escapeHTML(p.name)}</strong></td>
+          <td>${escapeHTML(p.category)}</td>
+          <td>${formatKES(p.buyingPrice)}</td>
+          <td style="color:var(--blue);font-weight:900">${formatKES(p.sellingPrice)}</td>
+          <td>${p.stock}</td>
+          <td>${p.sold}</td>
+          <td>${p.badge ? `<span class="product-badge ${productBadgeClass(p.badge)}" style="position:static">${escapeHTML(p.badge)}</span>` : '-'}</td>
+          <td><span class="badge ${p.active ? 'badge-green' : 'badge-red'}">${p.active ? 'Active' : 'Inactive'}</span></td>
+          <td><div class="admin-shop-actions">
+            <button class="btn btn-ghost btn-sm" onclick="editProduct('${p.id}')">Edit</button>
+            <button class="btn btn-secondary btn-sm" onclick="toggleActive('${p.id}')">${p.active ? 'Deactivate' : 'Activate'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+          </div></td>
+        </tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+async function uploadImagesSequentially() {
+  const urls = [];
+  for (let i = 0; i < 4; i++) {
+    const file = selectedFiles[i];
+    if (!file && existingImages[i]) {
+      urls[i] = existingImages[i];
+      continue;
+    }
+    if (!file) continue;
+    document.getElementById(`upload-status-${i}`).textContent = `Uploading image ${i + 1}...`;
+    try {
+      urls[i] = await uploadToCloudinary(file);
+      document.getElementById(`upload-status-${i}`).textContent = `Image ${i + 1}: ✓ Done`;
+    } catch (e) {
+      document.getElementById(`upload-status-${i}`).textContent = `Image ${i + 1}: upload failed`;
+      if (i === 0) throw new Error('Image 1 upload failed. Please try again.');
+      throw e;
+    }
+  }
+  return urls.filter(Boolean).slice(0, 4);
+}
+
+async function saveProduct(e) {
+  e.preventDefault();
+  const id = document.getElementById('product-id').value;
+  const buyingPrice = Number(document.getElementById('buying-price').value || 0);
+  if (!document.getElementById('product-name').value.trim() || buyingPrice <= 0) {
+    toast('Product name and buying price are required.', 'error');
+    return;
+  }
+  if (!selectedFiles[0] && !existingImages[0]) {
+    toast('Image 1 is required.', 'error');
+    return;
+  }
+  const submit = document.getElementById('product-submit');
+  submit.disabled = true;
+  submit.textContent = id ? 'Updating Product...' : 'Uploading Images...';
+  try {
+    const images = await uploadImagesSequentially();
+    const data = {
+      name: document.getElementById('product-name').value.trim(),
+      description: document.getElementById('product-description').value.trim().slice(0, 300),
+      category: document.getElementById('product-category').value,
+      buyingPrice,
+      sellingPrice: Math.ceil(buyingPrice * 1.45),
+      images,
+      stock: Number(document.getElementById('product-stock').value || 0),
+      whatsappOrder: true,
+      deliveryInfo: document.getElementById('delivery-info').value.trim() || DEFAULT_PRODUCT_DELIVERY,
+      badge: document.getElementById('product-badge').value,
+      active: document.getElementById('product-active').checked,
+      updatedAt: serverTimestamp()
+    };
+    if (id) await updateDoc(doc(db, 'products', id), data);
+    else await addDoc(collection(db, 'products'), { ...data, sold: 0, createdAt: serverTimestamp() });
+    toast(id ? '✓ Product updated.' : '✓ Product added! It is now live on shop.html', 'success');
+    resetForm();
+    loadProducts();
+  } catch (err) {
+    toast(err.message, 'error', 6000);
+  } finally {
+    submit.disabled = false;
+    submit.textContent = document.getElementById('product-id').value ? 'Update Product' : 'Add Product to Store';
+  }
+}
+
+window.editProduct = function(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('product-id').value = p.id;
+  document.getElementById('product-name').value = p.name;
+  document.getElementById('product-category').value = p.category;
+  document.getElementById('product-description').value = p.description || '';
+  document.getElementById('desc-count').textContent = `${(p.description || '').length}/300`;
+  document.getElementById('buying-price').value = p.buyingPrice;
+  document.getElementById('product-stock').value = p.stock;
+  document.getElementById('delivery-info').value = p.deliveryInfo;
+  document.getElementById('product-badge').value = p.badge || '';
+  document.getElementById('product-active').checked = p.active;
+  existingImages = [...p.images];
+  selectedFiles = [null, null, null, null];
+  for (let i = 0; i < 4; i++) {
+    document.querySelector(`[data-image-index="${i}"]`).value = '';
+    document.getElementById(`preview-${i}`).src = p.images[i] || '';
+    document.getElementById(`upload-status-${i}`).textContent = p.images[i] ? 'Existing image' : '';
+  }
+  document.getElementById('product-submit').textContent = 'Update Product';
+  document.getElementById('product-cancel').classList.remove('hidden');
+  document.getElementById('form-mode-label').textContent = `Editing ${p.name}`;
+  updateSellingPreview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.toggleActive = async function(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  await updateDoc(doc(db, 'products', id), { active: !p.active, updatedAt: serverTimestamp() });
+  toast(!p.active ? 'Product activated.' : 'Product deactivated.', 'success');
+  loadProducts();
+};
+
+window.deleteProduct = async function(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm(`Delete ${p.name}? This cannot be undone.`)) return;
+  await deleteDoc(doc(db, 'products', id));
+  toast('Product deleted.', 'success');
+  loadProducts();
+};
+
+function resetForm() {
+  document.getElementById('product-form').reset();
+  document.getElementById('product-id').value = '';
+  document.getElementById('delivery-info').value = DEFAULT_PRODUCT_DELIVERY;
+  document.getElementById('product-active').checked = true;
+  document.getElementById('product-submit').textContent = 'Add Product to Store';
+  document.getElementById('product-cancel').classList.add('hidden');
+  document.getElementById('form-mode-label').textContent = 'Create a live JBEE Store product.';
+  selectedFiles = [null, null, null, null];
+  existingImages = [];
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`preview-${i}`).removeAttribute('src');
+    document.getElementById(`upload-status-${i}`).textContent = '';
+  }
+  document.getElementById('desc-count').textContent = '0/300';
+  updateSellingPreview();
+}
+</script>
+</body>
+</html>

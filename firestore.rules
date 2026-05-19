@@ -51,9 +51,15 @@ service cloud.firestore {
         && (resource.data.sellerId == request.auth.uid || isAdmin());
     }
 
-    match /products/{docId} {
+    // Products collection — JBEE personal store
+    match /products/{productId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isLoggedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sold'])
+          && request.resource.data.sold is number
+          && request.resource.data.sold == resource.data.sold + 1);
     }
 
     match /rentals/{docId} {

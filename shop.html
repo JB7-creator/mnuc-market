@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JBEE Store - MNUC Market</title>
+<meta name="description" content="Shop affordable JBEE products delivered to MNUC Gate. Products are sourced from Nairobi CBD and ordered via WhatsApp.">
+<meta name="robots" content="index, follow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1a1a2e">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20260519-shop">
+</head>
+<body class="shop-page">
+<nav class="navbar" id="navbar"></nav>
+
+<main class="shop-page-shell">
+  <section class="shop-hero">
+    <span class="delivery-badge">🚚 Delivered to MNUC Gate in 1–3 days</span>
+    <h1>JBEE Store 🛍️</h1>
+    <p class="shop-subtitle">Affordable products delivered to MNUC gate · Sourced from Nairobi CBD · Order via WhatsApp</p>
+    <div class="shop-trust-line">
+      <span>✓ Pay on delivery available</span>
+      <span>✓ Real photos</span>
+      <span>✓ Student prices</span>
+    </div>
+  </section>
+
+  <section class="shop-controls" aria-label="Shop filters">
+    <div class="shop-tabs" id="shop-tabs"></div>
+    <select class="form-select" id="shop-sort" aria-label="Sort products">
+      <option value="newest">Newest First</option>
+      <option value="price_asc">Price: Low to High</option>
+      <option value="price_desc">Price: High to Low</option>
+      <option value="popular">Most Popular</option>
+    </select>
+  </section>
+
+  <section>
+    <div class="products-grid" id="shop-products"></div>
+  </section>
+</main>
+
+<div class="modal-overlay hidden" id="product-modal">
+  <div class="modal product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-name">
+    <div class="modal-header">
+      <div class="modal-title">Product Details</div>
+      <button class="modal-close" type="button" id="product-modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="product-modal-grid">
+      <div>
+        <img class="product-main-image" id="product-main-image" alt="">
+        <div class="product-thumbs" id="product-thumbs"></div>
+      </div>
+      <div class="product-modal-copy">
+        <div id="product-modal-badge"></div>
+        <h2 id="product-modal-name"></h2>
+        <div class="product-price" id="product-modal-price"></div>
+        <p class="product-modal-desc" id="product-modal-desc"></p>
+        <p class="product-modal-delivery" id="product-modal-delivery"></p>
+        <div id="product-modal-stock"></div>
+        <div class="product-modal-actions">
+          <button class="btn btn-wa btn-lg btn-full" type="button" id="product-modal-order">Order on WhatsApp</button>
+          <button class="btn btn-secondary btn-full" type="button" id="product-share-btn">Share this product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer" id="footer"></footer>
+<div id="toast-container"></div>
+<script src="js/firebase-config.js?v=20260518-mojifix2" defer></script>
+<script src="js/app.js?v=20260519-shop" defer></script>
+<script type="module" defer>
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, query, where, limit, getDocs, doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let currentUser = null;
+let products = [];
+let activeCategory = 'All';
+
+window.productStoreProducts = products;
+window.doLogout = async () => { await auth.signOut(); window.location.reload(); };
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  renderNavbar(user);
+  renderFooter();
+});
+
+const tabs = ['All', ...PRODUCT_CATEGORIES.filter(c => c !== 'Other')];
+document.getElementById('shop-tabs').innerHTML = tabs.map(tab => `<button class="shop-tab ${tab === 'All' ? 'active' : ''}" type="button" data-category="${tab}">${tab}</button>`).join('');
+document.getElementById('shop-tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.shop-tab');
+  if (!btn) return;
+  activeCategory = btn.dataset.category;
+  document.querySelectorAll('.shop-tab').forEach(x => x.classList.toggle('active', x === btn));
+  renderProducts();
+});
+document.getElementById('shop-sort').addEventListener('change', renderProducts);
+
+function skeletons() {
+  document.getElementById('shop-products').innerHTML = Array.from({ length: 8 }).map(() => '<div class="product-skeleton"></div>').join('');
+}
+
+async function loadProducts() {
+  skeletons();
+  try {
+    const snap = await getDocs(query(collection(db, 'products'), where('active', '==', true), limit(120)));
+    products = snap.docs.map(d => normalizeProduct({ id: d.id, ...d.data() }));
+    window.productStoreProducts = products;
+    renderProducts();
+    const target = new URLSearchParams(window.location.search).get('product');
+    if (target && products.some(p => p.id === target)) openProductModal(target);
+  } catch (e) {
+    document.getElementById('shop-products').innerHTML = `<div class="browse-error-card"><strong>Products could not load</strong><span>${escapeHTML(e.message)}</span></div>`;
+  }
+}
+
+function sortedProducts() {
+  const sort = document.getElementById('shop-sort').value;
+  const filtered = products.filter(p => activeCategory === 'All' || p.category === activeCategory);
+  return filtered.sort((a, b) => {
+    if (sort === 'price_asc') return a.sellingPrice - b.sellingPrice;
+    if (sort === 'price_desc') return b.sellingPrice - a.sellingPrice;
+    if (sort === 'popular') return Number(b.sold || 0) - Number(a.sold || 0);
+    return toMillis(b.createdAt) - toMillis(a.createdAt);
+  });
+}
+
+function renderProducts() {
+  const grid = document.getElementById('shop-products');
+  const rows = sortedProducts();
+  if (!rows.length) {
+    grid.innerHTML = `<div class="empty-state shop-empty"><div class="empty-icon">🛍️</div><h3>No products here yet — check back soon!</h3><button class="btn btn-primary mt-2" type="button" onclick="document.querySelector('[data-category=All]').click()">Browse All</button></div>`;
+    return;
+  }
+  grid.innerHTML = rows.map(p => productCardHTML(p)).join('');
+}
+
+window.openProductModal = function(productId) {
+  const product = products.find(p => p.id === productId);
+  if (!product) return;
+  const modal = document.getElementById('product-modal');
+  const main = document.getElementById('product-main-image');
+  main.src = product.images[0];
+  main.alt = product.name;
+  document.getElementById('product-thumbs').innerHTML = product.images.map((img, index) => `
+    <button class="product-thumb ${index === 0 ? 'active' : ''}" type="button" data-img="${escapeHTML(img)}">
+      <img src="${escapeHTML(img)}" alt="${escapeHTML(product.name)} image ${index + 1}">
+    </button>`).join('');
+  document.getElementById('product-modal-badge').innerHTML = product.badge ? `<span class="product-badge ${productBadgeClass(product.badge)}" style="position:static;width:max-content">${escapeHTML(product.badge)}</span>` : '';
+  document.getElementById('product-modal-name').textContent = product.name;
+  document.getElementById('product-modal-price').textContent = formatKES(product.sellingPrice);
+  document.getElementById('product-modal-desc').textContent = product.description || 'Message JBEE on WhatsApp to confirm details and availability.';
+  document.getElementById('product-modal-delivery').textContent = product.deliveryInfo;
+  document.getElementById('product-modal-stock').innerHTML = productStockHTML(product);
+  const orderBtn = document.getElementById('product-modal-order');
+  orderBtn.disabled = product.stock <= 0;
+  orderBtn.textContent = product.stock <= 0 ? 'Out of Stock' : 'Order on WhatsApp';
+  orderBtn.onclick = () => orderProduct(product.id);
+  document.getElementById('product-share-btn').onclick = () => shareProduct(product);
+  modal.classList.remove('hidden');
+};
+
+document.getElementById('product-thumbs').addEventListener('click', e => {
+  const btn = e.target.closest('.product-thumb');
+  if (!btn) return;
+  document.querySelectorAll('.product-thumb').forEach(x => x.classList.toggle('active', x === btn));
+  document.getElementById('product-main-image').src = btn.dataset.img;
+});
+
+document.getElementById('product-modal-close').addEventListener('click', () => document.getElementById('product-modal').classList.add('hidden'));
+document.getElementById('product-modal').addEventListener('click', e => {
+  if (e.target.id === 'product-modal') e.currentTarget.classList.add('hidden');
+});
+
+window.orderProduct = async function(productId) {
+  const product = products.find(p => p.id === productId);
+  if (!product || product.stock <= 0) { toast('This product is out of stock.', 'info'); return; }
+  window.open(productOrderUrl(product), '_blank', 'noopener');
+  try {
+    await updateDoc(doc(db, 'products', productId), { sold: increment(1) });
+    product.sold = Number(product.sold || 0) + 1;
+  } catch (e) {
+    console.warn('Could not increment product sold counter', e);
+  }
+};
+
+async function shareProduct(product) {
+  const url = `${location.origin}${location.pathname}?product=${encodeURIComponent(product.id)}`;
+  const data = { title: product.name, text: `${product.name} - ${formatKES(product.sellingPrice)} at JBEE Store`, url };
+  try {
+    if (navigator.share) await navigator.share(data);
+    else {
+      await navigator.clipboard.writeText(url);
+      toast('Product link copied.', 'success');
+    }
+  } catch (e) {}
+}
+
+loadProducts();
+</script>
+</body>
+</html>
